@@ -466,8 +466,9 @@ function makeQ(type,n,chId,ids,les){const base=pool(chId,ids);let ws=les?base.fi
   if(ls.length){const all=D.lines.flatMap(x=>x.ar.trim().split(/\s+/));return shuf(ls).slice(0,n).map(l=>{const t=l.ar.trim().split(/\s+/);const extra=shuf(all.filter(w=>!t.includes(w))).slice(0,2);return {k:'build',l,t,tiles:shuf([...t,...extra])}})}
   type='mix'}
  const ks=['ar2ru','ru2ar','listen'];return pickWords(ws,n).map((w,j)=>{const k=type==='mix'?ks[j%3]:type;return {k,w,o:opts(w,dp,k==='ar2ru'?'ru':'ar')}})}
+const tokFor=k=>isT()?Promise.resolve(null):sb.rpc('quiz_start',{p_key:k}).then(r=>r.error?null:r.data,()=>null);
 function startQuiz(type,n,chId,asgId,les){if(D.words.length<4){toast('Слишком мало слов для теста');return}
- Q={list:makeQ(type,n,chId,null,les),at:0,ok:0,bad:[],asgId,ans:null,built:[],pick:null,key:asgId?'hw:'+asgId:[type,chId||'all',les||0,n].join('|')};$('ov').classList.add('show');drawQ();if(Q.list[0].k==='listen')setTimeout(()=>say(Q.list[0].w),300)}
+ Q={list:makeQ(type,n,chId,null,les),at:0,ok:0,bad:[],asgId,ans:null,built:[],pick:null,key:asgId?'hw:'+asgId:[type,chId||'all',les||0,n].join('|')};Q.tok=tokFor(Q.key);$('ov').classList.add('show');drawQ();if(Q.list[0].k==='listen')setTimeout(()=>say(Q.list[0].w),300)}
 function drawQ(){const q=Q.list[Q.at];let body='';
  if(q.k==='ar2ru')body=`<div class="qask">Выберите перевод</div><div class="ar qbig">${A(q.w.ar)}</div><div class="opts">${q.o.map(x=>`<button class="opt" data-o="${x.id}">${esc(x.ru)}</button>`).join('')}</div>`;
  if(q.k==='ru2ar')body=`<div class="qask">Как это по-арабски?</div><div class="qru">${esc(q.w.ru)}</div><div class="opts">${q.o.map(x=>`<button class="opt ar" data-o="${x.id}">${A(x.ar)}</button>`).join('')}</div>`;
@@ -479,6 +480,7 @@ function drawQ(){const q=Q.list[Q.at];let body='';
  $('ov').innerHTML=`<div class="qz"><div class="qtop"><button class="x" data-act="close" aria-label="Закрыть">×</button><div class="prog"><i style="width:${Q.at/Q.list.length*100}%"></i></div>${Q.daily?`<span class="small mut">${Q.daily.solo?'':Q.daily.n+'/'+Q.daily.tot+' · '}${Q.daily.title}</span>`:Q.gold?'<span class="small mut">Проверка урока</span>':''}</div>${body}<div class="fb">${fb}</div></div>`;
  if(Q.ans!=null&&q.k!=='build')document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(+b.dataset.o===q.w.id)b.classList.add('good');else if(+b.dataset.o===Q.pick)b.classList.add('wrong')})}
 function answer(good){const q=Q.list[Q.at];Q.ans=good;if(good)Q.ok++;else Q.bad.push(q);
+ if(!Q.daily){Q.log=Q.log||[];if(q.k==='build')Q.log.push({l:q.l.id,a:Q.built.map(ti=>q.tiles[ti]).join(' ')});else Q.log.push({w:q.w.id,p:Q.pick,o:q.o.map(x=>x.id)})}
  if(Q.daily){if(!q.rq)Q.res.set(q.w.id,good);if(!good&&(q.rq||0)<2)Q.list.push({...q,o:shuf(q.o),rq:(q.rq||0)+1})}
  drawQ();if(q.k==='build')say({ar:q.l.ar,audio_url:q.l.audio_url});else if(q.k==='ar2ru')say(q.w)}
 async function finish(){if(Q&&Q.gold){await goldDone(Q);return}
@@ -490,18 +492,19 @@ async function finish(){if(Q&&Q.gold){await goldDone(Q);return}
  let sent=false;
  try{
   if(!isT()){
-   const r=await sb.rpc('test_xp',{p_key:Q.key,p_ok:Q.ok,p_n:n});if(r.error)throw r.error;xp=r.data.xp;why=r.data.reason;
+   const tok=await Q.tok;if(!tok)throw new Error('Не удалось связаться с сервером в начале теста. Пройдите тест ещё раз');
+   const r=await sb.rpc('quiz_submit',{p_token:tok,p_items:Q.log||[]});if(r.error)throw r.error;xp=r.data.xp;why=r.data.reason;
+   if(r.data.sub){if(!D.subs.some(x=>x.id===r.data.sub.id))D.subs.push(r.data.sub);sent=true}
    const badW=[...new Set(bad.filter(q=>q.w).map(q=>q.w.id))];
    if(badW.length){const rows=badW.map(id=>{const p=D.prog.get(id)||{};return {student_id:D.user.id,word_id:id,known:!!p.known,mistakes:(p.mistakes||0)+1,updated_at:new Date().toISOString()}});
     const u=await sb.from('word_progress').upsert(rows);if(u.error)throw u.error;rows.forEach(r=>D.prog.set(r.word_id,{...(D.prog.get(r.word_id)||{}),...r}))}
-   if(asgId){const s=await sb.from('submissions').insert({assignment_id:asgId,student_id:D.user.id,score:sc,answers:{bad:badW,total:n}}).select().single();if(s.error)throw s.error;D.subs.push(s.data);sent=true}
    await loadMe();const m=D.members.find(x=>x.id===D.me.id);if(m)Object.assign(m,{xp:D.me.xp,streak:D.me.streak,last_active:D.me.last_active})}
  }catch(e){fail(e)}
  $('ov').innerHTML=`<div class="qz"><div class="res"><div class="mut" style="font-weight:700">${sc>=90?'Отличная работа!':sc>=60?'Хороший результат':'Стоит повторить'}</div><div class="score">${sc}%</div><p>${Q.ok} из ${n} верно${isT()||!xp?'':` · <b>+${xp} очков</b>`}</p>${isT()?'':xpNote(why)}${sent?'<p><span class="tag ok">Результат отправлен учителю</span></p>':''}</div>
  ${bad.length?`<h2>Повторить</h2><div class="list">${bad.map(q=>q.k==='build'?`<div class="item"><span class="grow">${esc(q.l.ru)}</span><span class="ar wrd">${A(q.l.ar)}</span></div>`:`<div class="item"><button class="play" data-say="w:${q.w.id}">${PLAY}</button><span class="grow">${esc(q.w.ru)}</span><span class="ar wrd">${A(q.w.ar)}</span></div>`).join('')}</div>`:''}
  <div class="fb"><button class="btn" style="width:100%" data-act="close">Готово</button></div></div>`}
 
-const xpNote=why=>why==='repeat'?'<p class="mut small">Этот тест сегодня уже приносил очки. Повтор полезен для памяти, но очков не даёт.</p>':why==='cap'?'<p class="mut small">Дневной лимит очков за тесты и тренировки набран (50). Занимайтесь дальше для практики, а больше всего очков даёт ежедневная норма.</p>':'';
+const xpNote=why=>why==='fast'?'<p class="mut small">Тест пройден слишком быстро, очки не начислены. Читайте вопросы внимательно.</p>':why==='repeat'?'<p class="mut small">Этот тест сегодня уже приносил очки. Повтор полезен для памяти, но очков не даёт.</p>':why==='cap'?'<p class="mut small">Дневной лимит очков за тесты и тренировки набран (50). Занимайтесь дальше для практики, а больше всего очков даёт ежедневная норма.</p>':'';
 /* ===== карточки ===== */
 let F=null;
 function startCards(chId,les){const ws=(chId?chWords(chId):D.words).filter(w=>!les||LN(w)===les);if(!ws.length){toast('Слов пока нет');return}
@@ -696,12 +699,13 @@ function startGold(chId,les){const all=chWords(chId),ws=les?all.filter(w=>LN(w)=
  if(ws.length<3||all.length<4){toast('Для проверки в этом уроке мало слов');return}
  const dp=ws.length>=4?ws:all;
  const list=shuf(ws).slice(0,10).map((w,i)=>({k:i%2?'ru2ar':'ar2ru',w,o:opts(w,dp,i%2?'ar':'ru')}));
- Q={list,at:0,ok:0,bad:[],asgId:null,ans:null,built:[],pick:null,gold:{ch:chId,les}};$('ov').classList.add('show');drawQ()}
+ Q={list,at:0,ok:0,bad:[],asgId:null,ans:null,built:[],pick:null,gold:{ch:chId,les},tok:tokFor('gold:'+chId+':'+les)};$('ov').classList.add('show');drawQ()}
 async function goldDone(q){const n=q.list.length,sc=Math.round(q.ok/n*100),key=q.gold.ch+':'+q.gold.les;
  $('ov').innerHTML='<div class="qz"><div class="loading">Сохраняем…</div></div>';
  let g=null,first=false;
- try{const was=D.marks.get(key)?.golden;const r=await sb.rpc('record_lesson_check',{p_chapter:q.gold.ch,p_lesson:q.gold.les,p_score:sc});if(r.error)throw r.error;
-  g=r.data;D.marks.set(key,g);first=!!g.golden&&!was;
+ try{const was=D.marks.get(key)?.golden;const tok=await q.tok;if(!tok)throw new Error('Не удалось связаться с сервером в начале проверки. Пройдите её ещё раз');
+  const r=await sb.rpc('gold_submit',{p_token:tok,p_chapter:q.gold.ch,p_lesson:q.gold.les,p_items:q.log||[]});if(r.error)throw r.error;
+  g=r.data.mark;D.marks.set(key,g);first=!!g.golden&&!was;
   if(first){await loadMe();const m=D.members.find(x=>x.id===D.me.id);if(m)Object.assign(m,{xp:D.me.xp,streak:D.me.streak,last_active:D.me.last_active})}
  }catch(e){fail(e)}
  const bad=q.bad;
@@ -775,10 +779,10 @@ function zExamTick(){if(!E)return;const left=Math.max(0,E.end-Date.now()),m=Math
  if(left<=0&&!E.sending){E.sending=true;zExamSubmit(true)}}
 async function zExamSubmit(timeout){if(!E)return;clearInterval(ETM);ETM=null;E.sending=true;
  $('ov').innerHTML='<div class="qz"><div class="loading">Отправляем ответы…</div></div>';
- let wok=0,dok=0;const g={};
- E.qs.forEach((q,i)=>{const a=E.ans[i];if(q.t==='w'){if(a===q.w)wok++}else if(q.t==='d'){if(a===q.l)dok++}else if(a!=null)g[q.id]=a});
+ const g={},w={},dd={};
+ E.qs.forEach((q,i)=>{const a=E.ans[i];if(a==null)return;if(q.t==='w')w[q.w]=a;else if(q.t==='d')dd[q.l]=a;else g[q.id]=a});
  const id=E.e.id;
- try{const r=await sb.rpc('exam_submit',{p_exam:id,p_answers:{g},p_words_ok:wok,p_dialog_ok:dok});if(r.error)throw r.error;
+ try{const r=await sb.rpc('exam_submit',{p_exam:id,p_answers:{g,w,d:dd}});if(r.error)throw r.error;
   D.exst.set(id,{exam_id:id,started:true,finished:true});E=null;
   $('ov').innerHTML=`<div class="qz"><div class="res"><div class="chk"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1 style="margin:0 0 6px">Экзамен сдан</h1><p class="mut" style="margin:0">${timeout?'Время вышло, ответы отправлены. ':''}Результат увидит учитель.</p></div><div class="fb"><button class="btn" style="width:100%" data-act="close">Готово</button></div></div>`
  }catch(err){fail(err);ZRETRY=()=>zExamSubmit(timeout);$('ov').innerHTML=`<div class="qz"><div class="res"><p>Не удалось отправить ответы. Проверьте интернет и нажмите «Повторить». Ответы сохранены на этом экране.</p></div><div class="fb"><button class="btn" style="width:100%" data-act="z_retry">Повторить</button></div></div>`}}
@@ -868,14 +872,15 @@ function quickPick(){const t=today(),P=id=>D.prog?.get(id),out=[],seen=new Set()
  return out}
 function startQuick(){if(D.words.length<4){toast('Слишком мало слов для теста');return}
  const ks=['ar2ru','ru2ar','listen'],ws=shuf(quickPick());
- Q={list:ws.map((w,j)=>({k:ks[j%3],w,o:opts(w,D.words,ks[j%3]==='ar2ru'?'ru':'ar')})),at:0,ok:0,bad:[],asgId:null,ans:null,built:[],pick:null,quick:true};
+ Q={list:ws.map((w,j)=>({k:ks[j%3],w,o:opts(w,D.words,ks[j%3]==='ar2ru'?'ru':'ar')})),at:0,ok:0,bad:[],asgId:null,ans:null,built:[],pick:null,quick:true,tok:tokFor('quick')};
  $('ov').classList.add('show');drawQ();if(Q.list[0].k==='listen')setTimeout(()=>say(Q.list[0].w),300)}
 async function quickDone(q){const n=q.list.length,sc=Math.round(q.ok/n*100),bad=q.bad;
  $('ov').innerHTML=`<div class="qz"><div class="loading">Сохраняем результат…</div></div>`;
  let xp=0,runs=1,why=null;
  try{const badIds=new Set(bad.filter(x=>x.w).map(x=>x.w.id));
   const items=q.list.filter(x=>x.w).map(x=>({id:x.w.id,ok:!badIds.has(x.w.id)}));
-  const r=await sb.rpc('complete_quick',{items,p_ok:q.ok,p_n:n});if(r.error)throw r.error;xp=r.data.xp;runs=r.data.runs;why=r.data.reason;
+  const tok=await q.tok;if(!tok)throw new Error('Не удалось связаться с сервером в начале тренировки. Пройдите её ещё раз');
+  const r=await sb.rpc('quick_submit',{p_token:tok,p_items:q.log||[]});if(r.error)throw r.error;xp=r.data.xp;runs=r.data.runs;why=r.data.reason;
   await dsReloadProg();await loadMe();const m=D.members.find(x=>x.id===D.me.id);if(m)Object.assign(m,{xp:D.me.xp,streak:D.me.streak,last_active:D.me.last_active});
  }catch(e){fail(e)}
  $('ov').innerHTML=`<div class="qz"><div class="res"><div class="mut" style="font-weight:700">${sc>=90?'Отличная работа!':sc>=60?'Хороший результат':'Стоит повторить'}</div><div class="score">${sc}%</div><p>${q.ok} из ${n} верно${xp?` · <b>+${xp} очков</b>`:''}</p>${xpNote(why)}</div>
