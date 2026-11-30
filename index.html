@@ -172,7 +172,7 @@ audio{width:100%;margin:6px 0}
 .tag.gold{background:#ffe08a;color:#4a3300}
 .lstat{padding:0 16px 10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
 </style></head><body>
-<header><div class="bar"><div class="logo"><b class="ar">الْعَرَبِيَّةُ بَيْنَ يَدَيْكَ</b><span>Класс арабского</span></div><span class="who-me" id="me"></span><button class="btn alt sm" id="logout" hidden>Выйти</button></div><nav id="nav"></nav></header>
+<header><div class="bar"><div class="logo"><b class="ar">الْعَرَبِيَّةُ بَيْنَ يَدَيْكَ</b><span>Класс арабского</span></div><span class="who-me" id="me"></span><select id="langsel" hidden aria-label="Язык" style="width:auto;max-width:170px;margin-right:6px"></select><button class="btn alt sm" id="logout" hidden>Выйти</button></div><nav id="nav"></nav></header>
 <main id="app"><div class="loading">Загрузка…</div></main>
 <div class="ov" id="ov"></div>
 <div class="toast" id="toast"></div>
@@ -189,7 +189,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const strip=s=>String(s??'').replace(/[ً-ْٰ]/g,'');
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const fmt=d=>d?new Date(d+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'без срока';
+const UZM=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
+const uzD=(x,tm)=>{const s=x.getDate()+'-'+UZM[x.getMonth()]+(tm?', '+String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0'):'');return UL()==='uz-Cyrl'?cyr(s):s};
+const fmt=d=>d?(BL()==='uz'?uzD(new Date(d+'T12:00')):new Date(d+'T12:00').toLocaleDateString(LOC(),{day:'numeric',month:'short'})):t('без срока');
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:D.me?.tz||'Europe/Moscow'});
 const dstr=n=>{const x=new Date(today()+'T12:00:00Z');x.setUTCDate(x.getUTCDate()-n);return x.toISOString().slice(0,10)};
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)};
@@ -200,6 +202,189 @@ const TYPES={mix:'Смешанный тест',ar2ru:'Арабский → ру�
 const D={user:null,me:null,chapters:[],words:[],lines:[],group:null,groups:[],members:[],asg:[],subs:[],prog:new Map(),gprog:[]};
 const U={board:'week',tab:'home',auth:'login',ch:null,har:true,ru:true,rate:.85,filter:'all',q:'',openAsg:null,matCh:null,authErr:'',recovery:false};
 const A=s=>U.har?esc(s):esc(strip(s));
+/* ===== языки (интерфейс учителя всегда русский) ===== */
+const LNAME={'ru':'Русский','uz':'Oʻzbekcha (lotin)','uz-Cyrl':'Ўзбекча (кирилл)','tt':'Татарча'};
+const QS=new URLSearchParams(location.search);
+let L=(()=>{try{return localStorage.getItem('lang')}catch(e){return null}})();
+if(QS.get('lang')&&LNAME[QS.get('lang')])L=QS.get('lang');
+const UL=()=>(D.me&&isT())?'ru':(L&&enabledLangs().includes(L)?L:'ru');
+const BL=()=>UL().startsWith('uz')?'uz':UL();
+const LOC=()=>({'ru':'ru-RU','uz':'uz-Latn-UZ','uz-Cyrl':'uz-Cyrl-UZ','tt':'tt-RU'}[UL()]||'ru-RU');
+const setL=l=>{L=l;try{localStorage.setItem('lang',l)}catch(e){};document.documentElement.lang=l==='uz-Cyrl'?'uz-Cyrl':l};
+const enabledLangs=()=>(D.langs||[{code:'ru',enabled:true}]).filter(x=>x.enabled||QS.has('preview')||(D.me&&isT())).map(x=>x.code).filter(c=>LNAME[c]);
+/* узбекская латиница → кириллица (официальное соответствие) */
+const CYR1={a:'а',b:'б',d:'д',e:'е',f:'ф',g:'г',h:'ҳ',i:'и',j:'ж',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',q:'қ',r:'р',s:'с',t:'т',u:'у',v:'в',x:'х',y:'й',z:'з'};
+const CYRX={'sirk':'цирк','sex':'цех','aksiya':'акция','konsert':'концерт','litsey':'лицей','sentabr':'сентябрь','oktabr':'октябрь','noyabr':'ноябрь','dekabr':'декабрь','yanvar':'январь','fevral':'февраль','aprel':'апрель','iyun':'июнь','iyul':'июль','avgust':'август','kompyuter':'компьютер','internet':'интернет','poezd':'поезд','parol':'пароль','parolni':'паролни','parollar':'пароллар','sentyabr':'сентябрь','iyun':'июнь','mart':'март','may':'май','yanvar':'январь'};
+function cyr(s){return String(s??'').replace(/[A-Za-zʻʼ‘’'`]+/g,wd=>{
+ const low=wd.toLowerCase();if(CYRX[low]){const c=CYRX[low];return wd[0]===wd[0].toUpperCase()&&wd[0]!==wd[0].toLowerCase()?c[0].toUpperCase()+c.slice(1):c}
+ let out='';for(let i=0;i<wd.length;i++){const ch=wd[i],lo=ch.toLowerCase(),up=ch!==lo,nx=(wd[i+1]||'').toLowerCase(),ap=/[ʻ‘’'`]/.test(wd[i+1]||'');let r;
+  if((lo==='o'||lo==='g')&&ap){r=lo==='o'?'ў':'ғ';i++}
+  else if(lo==='s'&&nx==='h'){r='ш';i++}else if(lo==='c'&&nx==='h'){r='ч';i++}
+  else if(lo==='y'&&nx==='o'&&!/[ʻ‘’'`]/.test(wd[i+2]||'')){r='ё';i++}else if(lo==='y'&&nx==='u'){r='ю';i++}else if(lo==='y'&&nx==='a'){r='я';i++}else if(lo==='y'&&nx==='e'){r='е';i++}
+  else if(lo==='e'&&(i===0||/[aeiouʻ]/.test((wd[i-1]||'').toLowerCase())))r='э';
+  else if(ch==='ʼ'||((ch==="'"||ch==='’')&&i>0&&!/[og]/i.test(wd[i-1])))r='ъ';
+  else if(/[ʻ‘’'`]/.test(ch))r='';
+  else r=CYR1[lo]??ch;
+  out+=up?r.charAt(0).toUpperCase()+r.slice(1):r}
+ return out})}
+/* ===== словарь интерфейса ученика: узбекский (латиница; кириллица строится автоматически) ===== */
+const I18N={uz:{
+'Класс арабского':'Arab tili sinfi','Выйти':'Chiqish','Язык':'Til','Байна ядайк — класс арабского':'Bayna yadayk — arab tili sinfi',
+'Загрузка…':'Yuklanmoqda…','Не удалось загрузить данные. Обновите страницу.':'Maʼlumotlarni yuklab boʻlmadi. Sahifani yangilang.','Ошибка. Попробуйте ещё раз':'Xatolik. Qaytadan urinib koʻring',
+'Новый пароль':'Yangi parol','Сохранить':'Saqlash','Класс арабского по учебнику «Аль-Арабийя байна ядайк»':'«Al-Arabiyya bayna yadayk» darsligi boʻyicha arab tili sinfi',
+'Вход':'Kirish','Регистрация':'Roʻyxatdan oʻtish','Восстановление пароля':'Parolni tiklash','Мы отправим ссылку для сброса пароля на вашу почту.':'Parolni tiklash havolasini elektron pochtangizga yuboramiz.',
+'Имя и фамилия':'Ism va familiya','Почта':'Elektron pochta','Пароль':'Parol','Пароль (не меньше 6 символов)':'Parol (kamida 6 ta belgi)','Зарегистрироваться':'Roʻyxatdan oʻtish',
+'Отправить ссылку':'Havolani yuborish','Войти':'Kirish','Назад ко входу':'Kirishga qaytish','Забыли пароль?':'Parolni unutdingizmi?','Сменить язык':'Tilni oʻzgartirish',
+'Неверная почта или пароль':'Elektron pochta yoki parol notoʻgʻri','Эта почта уже зарегистрирована':'Bu elektron pochta allaqachon roʻyxatdan oʻtgan','Почта не подтверждена. Проверьте письмо':'Elektron pochta tasdiqlanmagan. Xatni tekshiring',
+'Ссылка отправлена. Проверьте почту':'Havola yuborildi. Elektron pochtangizni tekshiring','Мы отправили письмо для подтверждения почты':'Elektron pochtani tasdiqlash uchun xat yubordik','Пароль изменён':'Parol oʻzgartirildi','Вы в группе!':'Siz guruhdasiz!',
+'Главная':'Bosh sahifa','Уроки':'Darslar','Слова':'Soʻzlar','Задания':'Topshiriqlar','Все главы':'Barcha boblar',
+'Код группы':'Guruh kodi','Вступить в группу':'Guruhga qoʻshilish','Вы учитель? Напишите администратору, чтобы вам назначили роль учителя.':'Oʻqituvchimisiz? Sizga oʻqituvchi rolini berishlari uchun administratorga yozing.',
+'дней подряд':'kun ketma-ket','очков':'ball','уровень':'daraja','Эта неделя':'Shu hafta','Быстрая тренировка':'Tezkor mashq',
+'Выполнить':'Bajarish','Все задания сданы':'Barcha topshiriqlar topshirildi','Отлично!':'Aʼlo!','Новые задания появятся здесь.':'Yangi topshiriqlar shu yerda paydo boʻladi.',
+'Слово дня':'Kun soʻzi','Слушать':'Tinglash','Неделя':'Hafta','Сегодня':'Bugun','Всё время':'Butun vaqt','Вы':'Siz',
+'Очки с понедельника. Каждую неделю рейтинг начинается заново.':'Dushanbadan beri toʻplangan ballar. Reyting har hafta yangidan boshlanadi.','Очки за сегодня.':'Bugungi ballar.','Все очки за всё время.':'Butun vaqt davomidagi barcha ballar.',
+'Учитель ещё не добавил главы.':'Oʻqituvchi hali boblarni qoʻshmagan.','Выберите том':'Jildni tanlang','← Все тома':'← Barcha jildlar','★ рекомендуем':'★ tavsiya etamiz','← Все главы':'← Barcha boblar',
+'Урок первый':'Birinchi dars','Урок второй':'Ikkinchi dars','Урок третий':'Uchinchi dars','Урок четвёртый':'Toʻrtinchi dars','Урок пятый':'Beshinchi dars','Урок шестой':'Oltinchi dars',
+'Текст':'Matn','Диалог':'Dialog','Словарь':'Lugʻat','Упражнения':'Mashqlar','Итог главы':'Bob yakuni','Грамматика':'Grammatika','Упражнения по всей главе':'Butun bob boʻyicha mashqlar',
+'Огласовки':'Harakatlar','Перевод':'Tarjima','мн. ч.':'koʻplik','корень':'oʻzak','Карточки':'Kartochkalar','К упражнениям':'Mashqlarga','Словарь урока':'Dars lugʻati',
+'Нажмите на фразу, чтобы услышать её. Выключите перевод, чтобы проверить себя.':'Iborani eshitish uchun ustiga bosing. Oʻzingizni tekshirish uchun tarjimani oʻchiring.',
+'Выберите упражнение. Слова, в которых вы ошибаетесь, попадаются чаще.':'Mashqni tanlang. Siz xato qiladigan soʻzlar tez-tez uchraydi.',
+'Смешанный тест':'Aralash test','перевод, аудирование':'tarjima, tinglash','знаю / учу':'bilaman / oʻrganyapman','Аудирование':'Tinglab tushunish','услышь и выбери':'eshit va tanla',
+'Обратный перевод':'Teskari tarjima','с русского на арабский':'oʻzbekchadan arabchaga','Сборка фраз':'Ibora tuzish','из диалога':'dialogdan','В этом уроке пока нет материала для упражнений.':'Bu darsda hozircha mashq uchun material yoʻq.',
+'Арабский → русский':'Arabcha → oʻzbekcha','Русский → арабский':'Oʻzbekcha → arabcha',
+'Мои слова':'Mening soʻzlarim','Тест по всем словам':'Barcha soʻzlar boʻyicha test','Поиск по-русски или по-арабски':'Oʻzbekcha yoki arabcha qidirish','Поиск':'Qidirish',
+'Все':'Hammasi','Учу':'Oʻrganyapman','Знаю':'Bilaman','С ошибками':'Xatolar bilan','Ничего не найдено.':'Hech narsa topilmadi.',
+'Домашние задания':'Uy vazifalari','Результат уходит учителю сразу после выполнения. Каждое задание сдаётся один раз.':'Natija bajarilgandan soʻng darhol oʻqituvchiga yuboriladi. Har bir topshiriq bir marta topshiriladi.',
+'Учитель':'Oʻqituvchi','просрочено':'muddati oʻtgan','Начать':'Boshlash','Заданий пока нет.':'Hozircha topshiriqlar yoʻq.','без срока':'muddatsiz',
+'Слишком мало слов для теста':'Test uchun soʻzlar juda kam','Выберите перевод':'Tarjimani tanlang','Как это по-арабски?':'Bu arabchada qanday?','Послушайте и выберите слово':'Tinglang va soʻzni tanlang','Соберите фразу по-арабски':'Iborani arabcha tuzing',
+'Верно!':'Toʻgʻri!','Верно! +10 очков':'Toʻgʻri! +10 ball','Правильный ответ:':'Toʻgʻri javob:','Дальше':'Keyingi','Завершить':'Yakunlash','Проверить':'Tekshirish','Закрыть':'Yopish','Проверка урока':'Dars tekshiruvi',
+'Сохраняем результат…':'Natija saqlanmoqda…','Сохраняем…':'Saqlanmoqda…',
+'Не удалось связаться с сервером в начале теста. Пройдите тест ещё раз':'Test boshida server bilan bogʻlanib boʻlmadi. Testni qaytadan topshiring',
+'Не удалось связаться с сервером в начале проверки. Пройдите её ещё раз':'Tekshiruv boshida server bilan bogʻlanib boʻlmadi. Uni qaytadan topshiring',
+'Не удалось связаться с сервером в начале тренировки. Пройдите её ещё раз':'Mashq boshida server bilan bogʻlanib boʻlmadi. Uni qaytadan bajaring',
+'Отличная работа!':'Aʼlo ish!','Хороший результат':'Yaxshi natija','Стоит повторить':'Takrorlash kerak','Результат отправлен учителю':'Natija oʻqituvchiga yuborildi','Повторить':'Takrorlash','Готово':'Tayyor',
+'Тест пройден слишком быстро, очки не начислены. Читайте вопросы внимательно.':'Test juda tez topshirildi, ball berilmadi. Savollarni diqqat bilan oʻqing.',
+'Этот тест сегодня уже приносил очки. Повтор полезен для памяти, но очков не даёт.':'Bu test bugun allaqachon ball keltirgan. Takrorlash xotira uchun foydali, lekin ball bermaydi.',
+'Дневной лимит очков за тесты и тренировки набран (50). Занимайтесь дальше для практики, а больше всего очков даёт ежедневная норма.':'Testlar va mashqlar uchun kunlik ball chegarasi toʻldi (50). Amaliyot uchun shugʻullanishda davom eting, eng koʻp ballni esa kunlik meʼyor beradi.',
+'Слов пока нет':'Hozircha soʻzlar yoʻq','Перевернуть карточку':'Kartochkani aylantirish','Нажмите на карточку, чтобы перевернуть':'Aylantirish uchun kartochkaga bosing','Звук для этого слова ещё не готов':'Bu soʻz uchun ovoz hali tayyor emas',
+'Начальный':'Boshlangʻich','Базовый':'Asosiy','Продвинутый':'Yuqori','Интенсивный':'Jadal',
+'Ежедневная норма':'Kunlik meʼyor','Сколько новых слов в день?':'Kuniga nechta yangi soʻz?','Выберите уровень, который вам по силам. Его можно сменить в любое время.':'Oʻzingizga mos darajani tanlang. Uni istalgan vaqtda oʻzgartirish mumkin.',
+'Отмена':'Bekor qilish','Изменить уровень':'Darajani oʻzgartirish','Всего выучено:':'Jami yodlangan:','Норма на сегодня выполнена':'Bugungi meʼyor bajarildi','Ещё 3 слова':'Yana 3 ta soʻz',
+'Все слова учебника пройдены':'Darslikdagi barcha soʻzlar oʻtildi','Новых слов больше нет, и повторять пока нечего. Возвращайтесь завтра.':'Yangi soʻzlar qolmadi, takrorlash uchun ham hozircha hech narsa yoʻq. Ertaga qayting.',
+'Пройдите все шаги, и норма будет выполнена.':'Barcha bosqichlardan oʻting — meʼyor bajariladi.','Продолжить':'Davom etish','Новых слов больше нет':'Yangi soʻzlar qolmadi','На сегодня слов нет':'Bugun uchun soʻzlar yoʻq',
+'Знакомство':'Tanishuv','Произношение':'Talaffuz','Практика':'Amaliyot','Повторение':'Takrorlash','Итоговая проверка':'Yakuniy tekshiruv',
+'Корень:':'Oʻzak:','Мн. ч.:':'Koʻplik:','К произношению':'Talaffuzga',
+'Послушайте и повторите вслух два раза. Чтобы проверить себя, запишите голос и сравните с образцом: запись остаётся только на вашем телефоне.':'Tinglang va ovoz chiqarib ikki marta takrorlang. Oʻzingizni tekshirish uchun ovozingizni yozib oling va namuna bilan solishtiring: yozuv faqat telefoningizda qoladi.',
+'Записать себя':'Oʻzimni yozib olish','Получилось, дальше':'Chiqdi, keyingi','Получилось':'Chiqdi','Записать ещё раз':'Yana yozib olish','■ Стоп':'■ Toʻxtatish','Нет доступа к микрофону':'Mikrofonga ruxsat yoʻq',
+'Не удалось сохранить результат. Проверьте интернет и попробуйте ещё раз.':'Natijani saqlab boʻlmadi. Internetni tekshirib, qaytadan urinib koʻring.',
+'Дополнительные слова выучены!':'Qoʻshimcha soʻzlar yodlandi!','Сегодняшняя норма выполнена!':'Bugungi meʼyor bajarildi!','Слова дня':'Kun soʻzlari',
+'Уровень сохранён. Сегодняшний план не меняется, новый начнётся завтра':'Daraja saqlandi. Bugungi reja oʻzgarmaydi, yangisi ertaga boshlanadi','Уровень выбран':'Daraja tanlandi',
+'Насколько легко вспомнили слово? От этого зависит, когда оно вернётся':'Soʻzni qanchalik oson esladingiz? Uning qachon qaytishi shunga bogʻliq','Трудно':'Qiyin','Нормально':'Oʻrtacha','Легко':'Oson',
+'Рекомендуем':'Tavsiya etamiz','Открыть урок':'Darsni ochish','Освоено слов:':'Oʻzlashtirilgan soʻzlar:','⭐ золотой урок':'⭐ oltin dars','⭐ Золотой урок':'⭐ Oltin dars',
+'Проверка без подсказок':'Yordamsiz tekshiruv','от 90% — урок станет золотым':'90% va undan yuqori — dars oltin boʻladi','Для проверки в этом уроке мало слов':'Bu darsda tekshiruv uchun soʻzlar kam',
+'Чтобы урок стал золотым, нужно набрать 90% без ошибок в подсказках. Попробуйте ещё раз после повторения.':'Dars oltin boʻlishi uchun 90% toʻplash kerak. Takrorlagandan keyin yana urinib koʻring.',
+'Пройти ещё раз':'Yana bir bor topshirish','Тренировка дня':'Kun mashqi','выполнена':'bajarildi',
+'Пока тренировать нечего. Слова, выученные сегодня, появятся здесь через 4 часа после урока.':'Hozircha mashq qiladigan narsa yoʻq. Bugun yodlangan soʻzlar darsdan 4 soat keyin shu yerda paydo boʻladi.',
+'На сегодня всё повторено.':'Bugun uchun hammasi takrorlandi.','Ещё раз':'Yana bir bor','Начать тренировку':'Mashqni boshlash','Тренировать пока нечего':'Hozircha mashq qiladigan narsa yoʻq','Тренировка выполнена':'Mashq bajarildi',
+'Экзамен сдан':'Imtihon topshirildi','Результат увидит учитель.':'Natijani oʻqituvchi koʻradi.','Экзамен':'Imtihon','Продолжить экзамен':'Imtihonni davom ettirish','Начать экзамен':'Imtihonni boshlash',
+'Три части: слова, понимание диалога и грамматика.':'Uch qism: soʻzlar, dialogni tushunish va grammatika.','Время:':'Vaqt:','. Попытка одна.':'. Bitta urinish.',
+'Подсказок нет, правильные ответы не показываются. Результат увидит только учитель, очки не начисляются.':'Yordam yoʻq, toʻgʻri javoblar koʻrsatilmaydi. Natijani faqat oʻqituvchi koʻradi, ball berilmaydi.',
+'Не сейчас':'Hozir emas','Готовим экзамен…':'Imtihon tayyorlanmoqda…','В экзамене нет вопросов. Сообщите учителю':'Imtihonda savollar yoʻq. Oʻqituvchiga xabar bering','Что значит эта фраза из диалога?':'Dialogdagi bu ibora nimani anglatadi?',
+'Сдать экзамен':'Imtihonni topshirish','Отправляем ответы…':'Javoblar yuborilmoqda…','Время вышло, ответы отправлены. Результат увидит учитель.':'Vaqt tugadi, javoblar yuborildi. Natijani oʻqituvchi koʻradi.',
+'Не удалось отправить ответы. Проверьте интернет и нажмите «Повторить». Ответы сохранены на этом экране.':'Javoblarni yuborib boʻlmadi. Internetni tekshiring va «Takrorlash» tugmasini bosing. Javoblar shu ekranda saqlangan.',
+'Нужно войти':'Tizimga kirish kerak','Неверный код группы':'Guruh kodi notoʻgʻri','День не начат':'Kun boshlanmagan','Не все шаги пройдены':'Hamma bosqichlar oʻtilmagan','Неизвестный шаг':'Nomaʼlum bosqich',
+'Экзамен недоступен':'Imtihon mavjud emas','Вы уже сдали этот экзамен':'Siz bu imtihonni allaqachon topshirgansiz','Время экзамена истекло':'Imtihon vaqti tugagan','Экзамен сейчас закрыт':'Imtihon hozir yopiq','Экзамен не начат':'Imtihon boshlanmagan',
+'Нет такой главы':'Bunday bob yoʻq','Недопустимый урок':'Notoʻgʻri dars','Слишком мало вопросов':'Savollar juda kam','Недопустимые данные':'Notoʻgʻri maʼlumotlar','Вопрос не из этой главы':'Savol bu bobdan emas',
+'Задание недоступно':'Topshiriq mavjud emas','Слишком много слов':'Soʻzlar juda koʻp','Недопустимый уровень':'Notoʻgʻri daraja','Язык недоступен':'Til mavjud emas','Сначала выберите уровень':'Avval darajani tanlang','Неизвестное слово':'Nomaʼlum soʻz',
+'Сессия теста не найдена. Начните тест заново':'Test sessiyasi topilmadi. Testni qaytadan boshlang','Этот тест уже сдан':'Bu test allaqachon topshirilgan','Тест устарел. Начните заново':'Test eskirgan. Qaytadan boshlang','Неверный тип теста':'Test turi notoʻgʻri',
+'Failed to fetch':'Internet bilan aloqa yoʻq. Qaytadan urinib koʻring'
+}};
+{const dn=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],du=['Du','Se','Cho','Pa','Ju','Sha','Yak'];dn.forEach((d,i)=>{I18N.uz[d]=du[i];I18N.uz[d+'✓']=du[i]+'✓'})}
+/* строки с числами и именами: сначала целая строка, затем куски */
+const NW='(?:слово|слова|слов)';
+const I18N_RX={uz:[
+[/^(.+), введите код группы, который дал вам учитель$/,'$1, oʻqituvchi bergan guruh kodini kiriting'],
+[/^(.+), рады вас видеть! Несколько минут в день — и слова запомнятся\.$/,'$1, sizni koʻrganimizdan xursandmiz! Kuniga bir necha daqiqa — va soʻzlar yodda qoladi.'],
+[/^(\d+) очков до уровня (\d+)$/,'$2-darajagacha $1 ball'],
+[/^Задание до (.+)$/,'Topshiriq muddati: $1'],
+[/^Рейтинг группы «(.+)»$/,'«$1» guruhi reytingi'],
+[/^(.+) \(вы\)$/,'$1 (siz)'],
+[/^выучено слов: (\d+)$/,'yodlangan soʻzlar: $1'],
+[/^Изучено (\d+)% слов$/,'Soʻzlarning $1% oʻrganilgan'],
+[new RegExp('^(\\d+) из (\\d+) '+NW+'$'),'$2 ta soʻzdan $1 tasi'],
+[/^(\d+) из (\d+) выучено\. Слова с ошибками попадаются в тестах чаще\.$/,'$2 ta soʻzdan $1 tasi yodlangan. Xato qilingan soʻzlar testlarda tez-tez uchraydi.'],
+[/^(\d+) из (\d+) верно( ·)?$/,'$2 tadan $1 tasi toʻgʻri$3'],
+[/^слов отмечено «знаю» из (\d+)$/,'ta soʻz «bilaman» deb belgilandi ($1 tadan)'],
+[new RegExp('^(\\d+) '+NW+' в день$'),'kuniga $1 ta soʻz'],
+[/^около (\d+) мин в день · весь учебник за (.+)$/,'kuniga taxminan $1 daqiqa · butun darslik: $2'],
+[new RegExp('^(.+) · (\\d+) '+NW+' в день$'),'$1 · kuniga $2 ta soʻz'],
+[/^из (\d+) · на повторение сегодня:$/,'/ $1 · bugun takrorlash uchun:'],
+[/^Сегодня: (\d+) (?:новое слово|новых слова|новых слов) и (\d+) на повторение$/,'Bugun: $1 ta yangi soʻz va $2 ta takrorlash'],
+[/^Сегодня: (\d+) (?:новое слово|новых слова|новых слов)$/,'Bugun: $1 ta yangi soʻz'],
+[/^Новое слово (\d+) из (\d+)$/,'Yangi soʻz: $1 / $2'],
+[/^Произношение: слово (\d+) из (\d+)$/,'Talaffuz: soʻz $1 / $2'],
+[/^(\d+) (?:день|дня|дней) подряд$/,'$1 kun ketma-ket'],
+[/^лучшая проверка: (\d+)%$/,'eng yaxshi tekshiruv: $1%'],
+[new RegExp('^(\\d+) '+NW+': свежие слова и те, что давались трудно\\. (.*)$'),'$1 ta soʻz: yangi soʻzlar va qiyin boʻlganlari. $2'],
+[/^Верно: (\d+) из (\d+) · точность (\d+)%$/,'Toʻgʻri: $2 tadan $1 ta · aniqlik $3%'],
+[/^Откроется (.+)\. Слова, диалог и грамматика, (\d+) мин\.$/,'Ochilish vaqti: $1. Soʻzlar, dialog va grammatika, $2 daqiqa.'],
+[/^Слова, понимание диалога и грамматика · (\d+) мин · одна попытка · без подсказок\. Доступен до (.+)\.$/,'Soʻzlar, dialogni tushunish va grammatika · $1 daqiqa · bitta urinish · yordamsiz. Ochiq muddat: $2 gacha.'],
+[/^(\d+\/\d+) · Слова ·$/,'$1 · Soʻzlar ·'],[/^(\d+\/\d+) · Диалог ·$/,'$1 · Dialog ·'],[/^(\d+\/\d+) · Грамматика ·$/,'$1 · Grammatika ·'],
+/* куски внутри составных строк */
+[/освоено (\d+)% слов урока\. Это совет, а не запрет: можно открыть любой урок\./g,'dars soʻzlarining $1% oʻzlashtirilgan. Bu maslahat, taqiq emas: istalgan darsni ochish mumkin.'],
+[/Можно пройти ещё раз, очки уже получены\./g,'Yana oʻtish mumkin, ballar allaqachon olingan.'],[/За тренировку \+10 очков\./g,'Mashq uchun +10 ball.'],
+[/Новых слов: (\d+)/g,'Yangi soʻzlar: $1'],[/повторено: (\d+)/g,'takrorlangan: $1'],[/точность (\d+)%/g,'aniqlik $1%'],[/ошибок: (\d+)/g,'xatolar: $1'],
+[/УРОК ПЕРВЫЙ/g,'BIRINCHI DARS'],[/УРОК ВТОРОЙ/g,'IKKINCHI DARS'],[/УРОК ТРЕТИЙ/g,'UCHINCHI DARS'],[/УРОК ЧЕТВЁРТЫЙ/g,'TOʻRTINCHI DARS'],[/УРОК ПЯТЫЙ/g,'BESHINCHI DARS'],[/УРОК ШЕСТОЙ/g,'OLTINCHI DARS'],[/УРОК (\d+)/g,'$1-DARS'],
+[/Урок первый/g,'Birinchi dars'],[/Урок второй/g,'Ikkinchi dars'],[/Урок третий/g,'Uchinchi dars'],[/Урок четвёртый/g,'Toʻrtinchi dars'],[/Урок пятый/g,'Beshinchi dars'],[/Урок шестой/g,'Oltinchi dars'],[/Урок (\d+)/g,'$1-dars'],
+[/ГЛАВА (\d+)/g,'$1-BOB'],[/Глава (\d+)/g,'$1-bob'],[/Том (\d+)/g,'$1-jild'],[/ · текущий/g,' · joriy'],
+[/(\d+) (?:урок|урока|уроков)(?![а-яё])/g,'$1 ta dars'],[/(\d+) (?:вопросов|вопроса|вопрос|вопр\.)(?![а-яё])/g,'$1 ta savol'],
+[/(\d+) предл\./g,'$1 ta gap'],[/(\d+) реплик(?![а-яё])/g,'$1 ta replika'],
+[/\+(\d+) очков/g,'+$1 ball'],[/(\d+) очков/g,'$1 ball'],[new RegExp('(\\d+) '+NW+'(?![а-яё])','g'),'$1 ta soʻz'],
+[/(\d+) (?:день|дня|дней)(?![а-яё])/g,'$1 kun'],[/(\d+) мес\./g,'$1 oy'],[/([\d,]+) года/g,'$1 yil'],[/(\d+) мин(?![а-яё])/g,'$1 daqiqa'],
+[/(^|· )до ([^·]+)$/,'$1muddat: $2'],
+[/Смешанный тест/g,'Aralash test'],[/Арабский → русский/g,'Arabcha → oʻzbekcha'],[/Русский → арабский/g,'Oʻzbekcha → arabcha'],[/Аудирование/g,'Tinglab tushunish'],[/Сборка фраз/g,'Ibora tuzish'],
+[/Знакомство/g,'Tanishuv'],[/Произношение/g,'Talaffuz'],[/Практика/g,'Amaliyot'],[/Итоговая проверка/g,'Yakuniy tekshiruv'],[/Повторение/g,'Takrorlash'],[/Тренировка дня/g,'Kun mashqi'],
+[/Начальный/g,'Boshlangʻich'],[/Базовый/g,'Asosiy'],[/Продвинутый/g,'Yuqori'],[/Интенсивный/g,'Jadal']
+]};
+/* перевод строки интерфейса; русский остаётся, если перевода нет */
+function trS(s){const l=UL();if(l==='ru'||s==null)return s;s=String(s);if(!/[А-Яа-яЁё]/.test(s)&&!I18N[BL()]?.[s.trim()])return s;
+ const d=I18N[BL()];if(!d)return s;const cv=l==='uz-Cyrl'?cyr:(x=>x);
+ const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(d[core]!=null)return m[1]+cv(d[core])+m[3];
+ let r=core;for(const [re,rep] of I18N_RX[BL()]||[]){re.lastIndex=0;if(re.test(r)){re.lastIndex=0;r=r.replace(re,cv(rep))}}
+ return m[1]+r+m[3]}
+const TR_ATTR=['placeholder','aria-label','title'];
+function trDom(root){if(UL()==='ru'||!root)return;
+ if(root.nodeType===3){if(!root.parentElement?.closest('script,style,textarea,.ar,.notr')){const v=trS(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v}return}
+ if(root.nodeType!==1||root.closest?.('script,style,.notr'))return;
+ const els=[root,...root.querySelectorAll('[placeholder],[aria-label],[title]')];for(const e of els)for(const a of TR_ATTR)if(e.hasAttribute?.(a)){const v=trS(e.getAttribute(a));if(v!==e.getAttribute(a))e.setAttribute(a,v)}
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(trDom)}
+let TR_OBS=null,TR_L='ru';
+function trStart(){const l=UL();if(l===TR_L)return;
+ if(l==='ru'){TR_L='ru';if(TR_OBS){TR_OBS.disconnect();TR_OBS=null}$('logout').textContent='Выйти';const lg=document.querySelector('.logo span');if(lg)lg.textContent='Класс арабского';document.title='Байна ядайк — класс арабского';return}
+ TR_L=l;if(!TR_OBS){TR_OBS=new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(trDom)});TR_OBS.observe(document.body,{childList:true,subtree:true})}
+ trDom(document.body);document.title=trS('Байна ядайк — класс арабского')}
+const t=(s,p)=>{let r=s;const l=UL();if(l!=='ru'){const d=I18N[BL()];if(d&&d[s]!=null)r=d[s];if(l==='uz-Cyrl')r=cyr(r)}if(p)r=r.replace(/\{(\w+)\}/g,(m,k)=>p[k]??'');return r};
+/* переводы учебного содержимого: подменяем поля, оригинал храним в ru0 / title0 / grammar0 */
+async function loadTr(){const b=BL();D.tr={w:new Map(),l:new Map(),c:new Map()};
+ if(b!=='ru'){const pg=async(tbl,cols)=>{let all=[],from=0;for(;;){const r=await sb.from(tbl).select(cols).eq('lang',b).range(from,from+999);if(r.error){console.error(r.error);return all}all=all.concat(r.data);if(r.data.length<1000)return all;from+=1000}};
+  const [w,l,c]=await Promise.all([pg('tr_words','word_id,text'),pg('tr_lines','line_id,text'),pg('tr_chapters','chapter_id,title,grammar')]);
+  D.tr.w=new Map(w.map(x=>[x.word_id,x.text]));D.tr.l=new Map(l.map(x=>[x.line_id,x.text]));D.tr.c=new Map(c.map(x=>[x.chapter_id,x]))}
+ applyTr()}
+function applyTr(){const cv=UL()==='uz-Cyrl'?cyr:(x=>x),tr=D.tr||{w:new Map(),l:new Map(),c:new Map()},on=!(D.me&&isT());
+ for(const w of D.words){if(w.ru0===undefined)w.ru0=w.ru;const x=on&&tr.w.get(w.id);w.ru=x?cv(x):w.ru0}
+ for(const l of D.lines){if(l.ru0===undefined)l.ru0=l.ru;const x=on&&tr.l.get(l.id);l.ru=x?cv(x):l.ru0}
+ for(const c of D.chapters){if(c.title0===undefined){c.title0=c.title;c.grammar0=c.grammar}const x=on&&tr.c.get(c.id);c.title=x&&x.title?cv(x.title):c.title0;c.grammar=x&&x.grammar?cv(x.grammar):c.grammar0}}
+async function loadLangs(){try{const r=await sb.from('languages').select('*').order('sort');if(!r.error)D.langs=r.data}catch(e){}}
+function langSel(){trStart();const el=$('langsel');if(!el)return;const ls=enabledLangs();const show=!!(D.me&&!isT()&&ls.length>1);el.hidden=!show;if(show)el.innerHTML=ls.map(c=>`<option value="${c}" ${UL()===c?'selected':''}>${LNAME[c]}</option>`).join('')}
+async function changeLang(l){if(D.user&&D.me&&!isT()){const r=await sb.rpc('set_lang',{p_lang:l});if(r.error){toast(trS(r.error.message));langSel();return}D.me.lang=l}setL(l);location.reload()}
+function pickView(){$('nav').innerHTML='';const ls=enabledLangs();
+ if(U.pickUz)return `<div class="auth notr"><div class="cover"><div class="ar big">أَهْلًا وَسَهْلًا</div><p>Yozuvni tanlang · Ёзувни танланг</p></div><div class="list">
+  ${ls.filter(c=>c.startsWith('uz')).map(c=>`<button class="item btn alt" style="justify-content:flex-start;font-size:18px" data-act="lang_pick" data-l="${c}"><b style="width:44px">${c==='uz'?'Aa':'Аа'}</b>${c==='uz'?'Lotin yozuvi':'Кирилл ёзуви'}</button>`).join('')}
+  <button class="chip" data-act="lang_back">←</button></div></div>`;
+ const opts=[];if(ls.includes('ru'))opts.push(['ru','Русский']);if(ls.some(c=>c.startsWith('uz')))opts.push(['uz*','Oʻzbekcha · Ўзбекча']);if(ls.includes('tt'))opts.push(['tt','Татарча']);
+ return `<div class="auth notr"><div class="cover"><div class="ar big">أَهْلًا وَسَهْلًا</div><p>Выберите язык · Tilni tanlang · Тилни танланг</p></div><div class="list">
+  ${opts.map(([c,n])=>`<button class="item btn alt" style="justify-content:flex-start;font-size:18px" data-act="lang_pick" data-l="${c}">${n}</button>`).join('')}</div></div>`}
+
 const isT=()=>D.me?.role==='teacher';
 const W=()=>D.words;
 const chWords=id=>D.words.filter(w=>w.chapter_id===id);
@@ -261,7 +446,9 @@ async function loadT2(ids,gid){D.gdl=[];D.gtl=[];D.exams=[];D.att=[];
   if(!dl.error)D.gdl=dl.data;if(!tl.error)D.gtl=tl.data;if(!ex.error)D.exams=ex.data;
   if(D.exams.length){const at=await sb.from('exam_attempts').select('*').in('exam_id',D.exams.map(x=>x.id));if(!at.error)D.att=at.data}}catch(e){console.error(e)}}
 async function boot(){
- try{await loadContent();await loadMe();if(isT())await loadTeacher();else await loadStudent();
+ try{if(!D.langs)await loadLangs();await loadContent();await loadMe();
+ if(!isT()){if(U.picked&&L&&L!==D.me.lang){const r=await sb.rpc('set_lang',{p_lang:L});if(!r.error)D.me.lang=L}else if(D.me.lang&&(!L||!QS.get('lang')))setL(D.me.lang)}
+ await loadTr();langSel();if(isT())await loadTeacher();else await loadStudent();
  $('me').textContent=D.me.full_name+(isT()?' · учитель':'');$('logout').hidden=false;
  if(isT()&&!['group','asg','mat','stats','exam','lessons'].includes(U.tab))U.tab='group';
  render()}catch(e){fail(e);$('app').innerHTML='<div class="loading">Не удалось загрузить данные. Обновите страницу.</div>'}}
@@ -280,13 +467,13 @@ function authView(){$('nav').innerHTML='';$('me').textContent='';$('logout').hid
  <div class="err">${esc(U.authErr)}</div>
  <button class="btn" type="submit">${reg?'Зарегистрироваться':fg?'Отправить ссылку':'Войти'}</button>
  ${fg?'<button type="button" class="btn alt" data-auth="login">Назад ко входу</button>':reg?'':'<button type="button" class="chip" data-auth="forgot" style="justify-self:start">Забыли пароль?</button>'}
- </form></div>`}
+ </form>${enabledLangs().length>1?`<p style="text-align:center;margin-top:14px"><button type="button" class="chip" data-act="lang_reset">🌐 <span class="notr">${LNAME[UL()]}</span> · Сменить язык</button></p>`:''}</div>`}
 const AUTHERR={'Invalid login credentials':'Неверная почта или пароль','User already registered':'Эта почта уже зарегистрирована','Email not confirmed':'Почта не подтверждена. Проверьте письмо'};
 
 /* ===== экраны ===== */
 const NAV={st:[['home','Главная'],['lessons','Уроки'],['words','Слова'],['hw','Задания']],te:[['group','Группа'],['asg','Задания'],['mat','Материал'],['stats','Статистика'],['exam','Экзамен'],['lessons','Уроки']]};
 function nav(){$('nav').innerHTML=NAV[isT()?'te':'st'].map(([k,t])=>`<button data-tab="${k}" class="${U.tab===k?'on':''}">${t}</button>`).join('')}
-function render(){if(!D.user){$('app').innerHTML=authView();return}
+function render(){langSel();if(!D.user){$('app').innerHTML=(!L&&enabledLangs().length>1)?pickView():authView();return}
  if(!D.me){$('app').innerHTML='<div class="loading">Загрузка…</div>';return}
  if(!isT()&&!D.group){$('nav').innerHTML='';$('app').innerHTML=V.join();return}
  nav();$('app').innerHTML=(V[U.tab]||V.home)()}
@@ -399,6 +586,7 @@ group(){const vis=visGroups();
 <h2>Управление группой</h2><div class="card form"><div><label for="g-sec">Класс</label><select id="g-sec" style="width:auto"><option value="" ${!g.section?'selected':''}>Без класса</option><option value="male" ${g.section==='male'?'selected':''}>${SEC.male}</option><option value="female" ${g.section==='female'?'selected':''}>${SEC.female}</option></select></div><div><label for="g-book">Текущий том группы</label><select id="g-book" style="width:auto">${[1,2,3,4].map(b=>`<option value="${b}" ${b===(g.current_book||1)?'selected':''}>Том ${b}</option>`).join('')}</select><p class="small mut" style="margin:6px 0 0">С этого тома ученики получают новые слова в «Норме дня» и рекомендацию урока. Повторение идёт по всем изученным томам, все уроки остаются открытыми.</p></div><form class="row" id="f-gren"><input type="text" id="g-ren" required value="${esc(g.name)}" maxlength="80" style="max-width:320px" aria-label="Название группы"><button class="btn alt">Переименовать</button></form>
  <div class="row" style="margin-top:12px"><button class="btn alt" data-act="z_garch">Архивировать</button><button class="btn del" data-act="z_gdel">Удалить группу</button></div>
  <p class="small mut" style="margin:8px 0 0"><b>Архив:</b> группа скрывается у вас и у учеников, но задания, экзамены и результаты сохраняются; её можно вернуть. <b>Удаление:</b> навсегда стираются задания, экзамены и результаты, ученики выходят из группы (их личный прогресс по словам остаётся).</p></div>
+ <h2>Языки учеников</h2><div class="card">${langPanel()}</div>
  ${D.garch.length?`<h2>Архив групп</h2><div class="list">${D.garch.map(x=>`<div class="item"><div class="grow"><b>${esc(x.name)}</b></div><button class="btn sm alt" data-act="z_gunarch" data-id="${x.id}">Вернуть</button></div>`).join('')}</div>`:''}
  <h2>Новая группа</h2><form class="row" id="f-group"><input type="text" id="g-name" required placeholder="Название" style="max-width:320px"><select id="g-book0" aria-label="Текущий том" style="width:auto"><option value="1">Том 1</option><option value="2">Том 2</option><option value="3">Том 3</option><option value="4">Том 4</option></select><button class="btn alt">Создать</button></form>`},
 
@@ -675,7 +863,7 @@ async function dsRunMark(){try{await dsMark(DS.k);dsRun()}catch(e){fail(e);dsRet
 const rateBtns=()=>`<p class="small mut" style="text-align:center;margin:0 0 8px">Насколько легко вспомнили слово? От этого зависит, когда оно вернётся</p><div class="rates"><button class="rt h" data-act="z_rate" data-r="1">Трудно</button><button class="rt n" data-act="z_rate" data-r="2">Нормально</button><button class="rt e" data-act="z_rate" data-r="3">Легко</button></div>`;
 async function qNext(){Q.at++;Q.ans=null;Q.built=[];Q.pick=null;if(Q.at>=Q.list.length)await finish();else{drawQ();const q=Q.list[Q.at];if(q.k==='listen')say(q.w)}}
 const hasAr=s=>/[؀-ۿ]/.test(s||'');
-const dt=iso=>new Date(iso).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const dt=iso=>BL()==='uz'?uzD(new Date(iso),1):new Date(iso).toLocaleString(LOC(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const localDay=iso=>new Date(iso).toLocaleDateString('sv-SE',{timeZone:D.me?.tz||'Europe/Moscow'});
 let ZRETRY=null;
 
@@ -886,7 +1074,16 @@ async function quickDone(q){const n=q.list.length,sc=Math.round(q.ok/n*100),bad=
  $('ov').innerHTML=`<div class="qz"><div class="res"><div class="mut" style="font-weight:700">${sc>=90?'Отличная работа!':sc>=60?'Хороший результат':'Стоит повторить'}</div><div class="score">${sc}%</div><p>${q.ok} из ${n} верно${xp?` · <b>+${xp} очков</b>`:''}</p>${xpNote(why)}</div>
  ${bad.length?`<h2>Повторить</h2><div class="list">${bad.map(x=>`<div class="item"><button class="play" data-say="w:${x.w.id}">${PLAY}</button><span class="grow">${esc(x.w.ru)}</span><span class="ar wrd">${A(x.w.ar)}</span></div>`).join('')}</div>`:''}
  <div class="fb"><button class="btn" style="width:100%" data-act="close">Готово</button></div></div>`}
+async function loadTrCov(){const cnt=async(tbl,lang,rev)=>{let q=sb.from(tbl).select('*',{count:'exact',head:true}).eq('lang',lang);if(rev)q=q.eq('status','reviewed');const r=await q;return r.error?0:(r.count||0)};
+ const cov={};for(const b of ['uz','tt']){const [w,wr,c,cr,g,gr]=await Promise.all([cnt('tr_words',b),cnt('tr_words',b,1),cnt('tr_chapters',b),cnt('tr_chapters',b,1),cnt('tr_gq',b),cnt('tr_gq',b,1)]);cov[b]={w,wr,c,cr,g,gr}}D.trcov=cov}
+function langPanel(){if(!D.trcov&&!U._covLoading){U._covLoading=true;loadTrCov().then(()=>{U._covLoading=false;if(U.tab==='group')render()})}
+ const ls=(D.langs||[]).filter(x=>x.code!=='ru'&&LNAME[x.code]&&(I18N[x.code.startsWith('uz')?'uz':x.code]||x.enabled));if(!ls.length)return '<p class="mut small">Список языков не загружен.</p>';
+ return `<p class="mut small" style="margin:0 0 10px">Ваш интерфейс всегда на русском. Включённый язык ученики увидят при первом входе и смогут переключить в шапке. Пока нет перевода, показывается русский. Настройка общая для всех групп.</p><div class="list">${ls.map(x=>{const b=x.code.startsWith('uz')?'uz':x.code,c=D.trcov?.[b];
+  return `<div class="item"><div class="grow"><b>${LNAME[x.code]}</b> ${x.enabled?'<span class="tag ok">включён</span>':'<span class="tag">выключен</span>'}<div class="small mut">${c?`слова: ${c.w} из ${D.words.length} (проверено ${c.wr}) · главы: ${c.c} (проверено ${c.cr}) · вопросы грамматики: ${c.g} (проверено ${c.gr})`:'Считаем переводы…'}${b==='uz'&&x.code==='uz-Cyrl'?' · кириллица строится из латиницы автоматически':''}</div></div><button class="btn sm ${x.enabled?'alt':''}" data-act="z_lang" data-l="${x.code}">${x.enabled?'Выключить':'Включить'}</button></div>`}).join('')}</div>`}
 async function zGroupAct(a,d,t){
+ if(a==='z_lang'){const x=(D.langs||[]).find(y=>y.code===d.l);if(!x)return;const on=!x.enabled,b=d.l.startsWith('uz')?'uz':d.l,c=D.trcov?.[b];
+  if(on&&!confirm(`Включить «${LNAME[d.l]}» для учеников?`+(c&&c.wr<D.words.length?`\nПроверено носителем только ${c.wr} слов из ${D.words.length}. Непроверенный перевод ученики тоже увидят.`:'')))return;
+  const r=await sb.from('languages').update({enabled:on}).eq('code',d.l);if(r.error)throw r.error;x.enabled=on;toast(LNAME[d.l]+(on?' включён':' выключен'));render();return}
  if(a==='z_sec'){U.sec=d.id;U.openAsg=null;U.openEx=null;await loadTeacher();render();return}
  if(a==='z_rename'){const m=D.members.find(x=>x.id===d.id);if(!m)return;const v=prompt('Имя и фамилия ученика:',m.full_name);if(v==null)return;const n=v.trim().replace(/\s+/g,' ');if(n===m.full_name)return;
   if(n.length<2||n.length>80){toast('Имя должно быть от 2 до 80 символов');return}
@@ -901,7 +1098,7 @@ async function zGroupAct(a,d,t){
   if(nm===null)return;if(nm.trim()!==D.group.name.trim()){toast('Название не совпало, группа не удалена');return}
   const r=await sb.from('groups').delete().eq('id',D.group.id);if(r.error)throw r.error;D.group=null;U.openAsg=null;U.openEx=null;toast('Группа удалена');await loadTeacher();render()}}
 async function zAct(a,d,t){
- if(a==='z_garch'||a==='z_gunarch'||a==='z_gdel'||a==='z_kick'||a==='z_sec'||a==='z_rename'){await zGroupAct(a,d,t);return}
+ if(a==='z_garch'||a==='z_gunarch'||a==='z_gdel'||a==='z_kick'||a==='z_sec'||a==='z_rename'||a==='z_lang'){await zGroupAct(a,d,t);return}
  if(a==='z_quick'){startQuick();return}
  if(a==='z_rate'){const q=Q.list[Q.at];if(q&&!q.rq&&Q.rt)Q.rt.set(q.w.id,+d.r);await qNext()}
  else if(a==='z_train')startTraining();
@@ -927,6 +1124,9 @@ async function zAct(a,d,t){
 document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-say],#fc');if(!t)return;const d=t.dataset;
  try{
  if(d.auth){U.auth=d.auth;U.authErr='';render();return}
+ if(d.act==='lang_pick'){if(d.l==='uz*'){const u=enabledLangs().filter(c=>c.startsWith('uz'));if(u.length>1){U.pickUz=true;render();return}d.l=u[0]}U.pickUz=false;U.picked=true;setL(d.l);if(TR_L!=='ru'&&TR_L!==d.l&&d.l!=='ru'){location.reload();return}render();return}
+ if(d.act==='lang_back'){U.pickUz=false;render();return}
+ if(d.act==='lang_reset'){L=null;try{localStorage.removeItem('lang')}catch(e){}U.pickUz=false;render();return}
  if(t.id==='logout'){await sb.auth.signOut();return}
  if(d.tab){if(d.tab==='lessons')U.book=null;U.tab=d.tab;U.lessonOpen=false;U.part=null;U.openAsg=null;U.openEx=null;render();window.scrollTo(0,0);return}
  if(t.id==='fc'){F.fl=!F.fl;$('fc').classList.toggle('fl',F.fl);return}
@@ -988,6 +1188,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
 document.addEventListener('keydown',e=>{if(e.target.id==='fc'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click()}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){U.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(pos,pos)}});
 document.addEventListener('change',async e=>{const t=e.target;try{
+ if(t.id==='langsel'){await changeLang(t.value);return}
  if(t.dataset.bookall){document.querySelectorAll(`input[name=ex-ch][data-b="${t.dataset.bookall}"]`).forEach(i=>i.checked=t.checked)}
  else if(t.dataset.mv!==undefined&&t.tagName==='SELECT'){if(!t.value)return;const m=D.members.find(x=>x.id===t.dataset.mv),to=D.groups.find(x=>x.id===t.value);if(!m||!to)return;
   if(!confirm('Перевести «'+m.full_name+'» в группу «'+to.name+'»?\nЗадания и результаты этой группы останутся здесь, очки и выученные слова сохранятся.')){t.value='';return}
@@ -1004,7 +1205,7 @@ document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault()
  if(f.id==='f-auth'){U.authErr='';const email=$('a-email').value.trim();
   if(U.auth==='forgot'){const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;U.auth='login';U.authErr='';toast('Ссылка отправлена. Проверьте почту');render();return}
   const pass=$('a-pass').value;
-  if(U.auth==='reg'){const name=$('a-name').value.trim();const r=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name},emailRedirectTo:location.origin+location.pathname}});if(r.error)throw r.error;
+  if(U.auth==='reg'){const name=$('a-name').value.trim();const r=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name,lang:L||'ru'},emailRedirectTo:location.origin+location.pathname}});if(r.error)throw r.error;
    if(!r.data.session){U.auth='login';toast('Мы отправили письмо для подтверждения почты');render()}return}
   const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error;return}
  if(f.id==='f-newpass'){const r=await sb.auth.updateUser({password:$('np').value});if(r.error)throw r.error;U.recovery=false;toast('Пароль изменён');boot();return}
@@ -1026,5 +1227,6 @@ sb.auth.onAuthStateChange((ev,session)=>{
  if(!D.user){D.me=null;D.group=null;U.tab='home';render();return}
  if(prev!==D.user.id&&!U.recovery){D.me=null;render();setTimeout(boot,0)}});
 try{speechSynthesis.getVoices()}catch(e){}
+loadLangs().then(()=>{if(!D.user)render()});
 }
 </script></body></html>
