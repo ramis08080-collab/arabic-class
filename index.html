@@ -198,7 +198,7 @@ const TYPES={mix:'Смешанный тест',ar2ru:'Арабский → ру�
 
 /* ===== состояние ===== */
 const D={user:null,me:null,chapters:[],words:[],lines:[],group:null,groups:[],members:[],asg:[],subs:[],prog:new Map(),gprog:[]};
-const U={tab:'home',auth:'login',ch:null,har:true,ru:true,rate:.85,filter:'all',q:'',openAsg:null,matCh:null,authErr:'',recovery:false};
+const U={board:'week',tab:'home',auth:'login',ch:null,har:true,ru:true,rate:.85,filter:'all',q:'',openAsg:null,matCh:null,authErr:'',recovery:false};
 const A=s=>U.har?esc(s):esc(strip(s));
 const isT=()=>D.me?.role==='teacher';
 const W=()=>D.words;
@@ -237,7 +237,8 @@ async function loadStudent(){
  if(!U._chInit){const c0=D.chapters.find(x=>x.book===curBook());if(c0)U.ch=c0.id;U._chInit=true}
  const ids=mem.data.map(x=>x.student_id);const p=await sb.from('profiles').select('id,full_name,xp,streak,last_active').in('id',ids);if(p.error)throw p.error;D.members=p.data;
  try{const dl=await sb.from('daily_log').select('*').eq('student_id',D.user.id).gte('day',dstr(14));D.dlog=dl.error?[]:dl.data}catch(e){D.dlog=[]}
- await loadV2(gid)}
+ await loadV2(gid);await loadBoard(U.board)}
+async function loadBoard(p){try{const r=await sb.rpc('group_board',{p_period:p});if(r.error)throw r.error;D.board={...(D.board||{}),[p]:r.data}}catch(e){D.board={...(D.board||{}),[p]:[]}}}
 async function loadV2(gid){const uid=D.user.id;D.marks=new Map();D.tlog=[];D.exams=[];D.exst=new Map();
  try{const [lm,tl,ex,st]=await Promise.all([sb.from('lesson_marks').select('*').eq('student_id',uid),sb.from('training_log').select('*').eq('student_id',uid).gte('day',dstr(14)),sb.from('exams').select('*').eq('group_id',gid).order('opens_at',{ascending:false}),sb.rpc('exam_my_status')]);
   if(!lm.error)D.marks=new Map(lm.data.map(m=>[m.chapter_id+':'+m.lesson,m]));if(!tl.error)D.tlog=tl.data;if(!ex.error)D.exams=ex.data;if(!st.error)D.exst=new Map((st.data||[]).map(x=>[x.exam_id,x]))}catch(e){console.error(e)}}
@@ -303,7 +304,7 @@ home(){const me=D.me,p=pending()[0],xpIn=me.xp%200,dn=['Пн','Вт','Ср','Ч�
  const week=dn.map((_,i)=>{const back=ti-i;if(back<0)return 0;const end=act?0:1;return back>=end&&back<end+run?1:0});
  const nd=dn.map((_,i)=>{const back=ti-i;return back>=0&&(D.dlog||[]).some(r=>r.day===dstr(back)&&r.completed_at)});
  const ws=W();const wd=ws.length?ws[new Date().getDate()%ws.length]:null;
- const board=D.members.slice().sort((a,b)=>b.xp-a.xp);const my=board.findIndex(b=>b.id===me.id);
+ const board=(D.board?.[U.board]||[]).slice().sort((a,b)=>b.xp-a.xp||b.known-a.known||a.full_name.localeCompare(b.full_name));const my=board.findIndex(b=>b.id===me.id);const myXp=my>=0?board[my].xp:0;
  const ch=D.chapters.find(c=>c.id===U.ch)||D.chapters[0];
  return `${normCard()}${trainCard()}${examCard()}<section class="cover"><div><div class="ar big">أَهْلًا وَسَهْلًا</div><p>${esc(me.full_name)}, рады вас видеть! Несколько минут в день — и слова запомнятся.</p>
  <div class="stat"><div><b>${run}</b>дней подряд</div><div><b>${me.xp}</b>очков</div><div><b>${lvl()}</b>уровень</div></div>
@@ -315,8 +316,11 @@ home(){const me=D.me,p=pending()[0],xpIn=me.xp%200,dn=['Пн','Вт','Ср','Ч�
  <div class="card">${p?`<span class="tag late">Задание до ${fmt(p.due_date)}</span><h3 style="margin-top:8px">${esc(p.title)}</h3><p class="mut small" style="margin:0 0 12px">${TYPES[p.type]} · ${p.question_count} вопросов</p><button class="btn" data-act="hw" data-id="${p.id}">Выполнить</button>`:`<span class="tag ok">Все задания сданы</span><h3 style="margin-top:8px">Отлично!</h3><p class="mut small">Новые задания появятся здесь.</p>`}</div>
  ${wd?`<div class="card" style="text-align:center"><span class="tag">Слово дня</span><div class="ar" style="font-size:42px;margin:6px 0">${A(wd.ar)}</div><div class="mut">${esc(wd.ru)}</div><button class="play" style="margin:10px auto 0" data-say="w:${wd.id}" aria-label="Слушать">${PLAY}</button></div>`:''}
  </div>
- <h2>Рейтинг группы «${esc(D.group.name)}»</h2><div class="list">${board.slice(0,5).map((b,i)=>`<div class="item" ${b.id===me.id?'style="border-color:var(--sun)"':''}><b style="width:24px">${i+1}</b><span class="grow">${esc(b.full_name)}${b.id===me.id?' (вы)':''}</span><b>${b.xp}</b></div>`).join('')}
- ${my>4?`<div class="item" style="border-color:var(--sun)"><b style="width:24px">${my+1}</b><span class="grow">Вы</span><b>${me.xp}</b></div>`:''}</div>`},
+ <h2>Рейтинг группы «${esc(D.group.name)}»</h2>
+ <div class="row" style="margin:0 0 10px">${[['week','Неделя'],['day','Сегодня'],['all','Всё время']].map(([k,t])=>`<button class="chip ${U.board===k?'on':''}" data-act="board" data-p="${k}">${t}</button>`).join('')}</div>
+ <div class="list">${!D.board?.[U.board]?'<p class="mut small">Загрузка…</p>':board.slice(0,5).map((b,i)=>`<div class="item" ${b.id===me.id?'style="border-color:var(--sun)"':''}><b style="width:24px">${i+1}</b><span class="grow">${esc(b.full_name)}${b.id===me.id?' (вы)':''}<span class="small mut" style="display:block">выучено слов: ${b.known}</span></span><b>${b.xp}</b></div>`).join('')}
+ ${my>4?`<div class="item" style="border-color:var(--sun)"><b style="width:24px">${my+1}</b><span class="grow">Вы</span><b>${myXp}</b></div>`:''}</div>
+ <p class="mut small">${U.board==='week'?'Очки с понедельника. Каждую неделю рейтинг начинается заново.':U.board==='day'?'Очки за сегодня.':'Все очки за всё время.'}</p>`},
 
 lessons(){if(U.lessonOpen)return V.lesson();
  const books=[...new Set(D.chapters.map(c=>c.book))];
@@ -647,7 +651,7 @@ async function dsDone(){const c=DS.c;
  $('ov').innerHTML=`<div class="qz"><div class="res"><div class="chk"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
  <h1 style="margin:0 0 6px">${c2.extra?'Дополнительные слова выучены!':'Сегодняшняя норма выполнена!'}</h1>
  <p class="mut" style="margin:0">${c2.extra?`Новых слов: ${ws.length}`:`Новых слов: ${ws.length} · повторено: ${c2.review_ids.length}${c2.accuracy!=null?` · точность ${c2.accuracy}%`:''}`}</p>
- ${c2.extra?'':`<p style="margin:10px 0 0"><span class="tag ok">${D.me.streak} ${pl(D.me.streak,['день','дня','дней'])} подряд</span> <span class="tag">+30 очков</span></p>`}</div>
+ ${c2.extra?'':`<p style="margin:10px 0 0"><span class="tag ok">${D.me.streak} ${pl(D.me.streak,['день','дня','дней'])} подряд</span> <span class="tag">+50 очков</span></p>`}</div>
  ${ws.length?`<h2>Слова дня</h2><div class="list">${ws.map(w=>`<div class="item"><button class="play" data-say="w:${w.id}" aria-label="Слушать">${PLAY}</button><span class="grow">${esc(w.ru)}</span><span class="ar wrd">${A(w.ar)}</span></div>`).join('')}</div>`:''}
  <div class="fb">${left?`<button class="btn alt" style="width:100%;margin-bottom:10px" data-act="d_extra">Ещё 3 слова</button>`:''}<button class="btn" style="width:100%" data-act="close">Готово</button></div></div>`}
 async function dsAct(a,d,t){
@@ -937,6 +941,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  else if(a==='book'){U.book=+d.id;render();window.scrollTo(0,0)}
  else if(a==='books'){U.book=null;render();window.scrollTo(0,0)}
  else if(a==='har'){U.har=!U.har;render()}
+ else if(a==='board'){U.board=d.p;render();await loadBoard(d.p);render()}
  else if(a==='ru'){U.ru=!U.ru;render()}
  else if(a==='rate'){U.rate=U.rate===.85?.6:U.rate===.6?1.05:.85;render()}
  else if(a==='quiz')startQuiz(d.type,+d.n,d.ch?+d.ch:null,null,+d.les||0);
@@ -946,7 +951,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  else if(a==='cards')startCards(d.ch?+d.ch:null,+d.les||0);
  else if(a==='check'){const q=Q.list[Q.at];answer(Q.built.map(ti=>q.tiles[ti]).join(' ')===q.t.join(' '))}
  else if(a==='next')await qNext();
- else if(a==='close'){$('ov').classList.remove('show');$('ov').innerHTML='';Q=null;F=null;DS=null;E=null;if(ETM){clearInterval(ETM);ETM=null}if(DREC){try{DREC.stop()}catch(e){}}try{speechSynthesis.cancel()}catch(e){}render()}
+ else if(a==='close'){$('ov').classList.remove('show');$('ov').innerHTML='';Q=null;F=null;DS=null;E=null;if(ETM){clearInterval(ETM);ETM=null}if(DREC){try{DREC.stop()}catch(e){}}try{speechSynthesis.cancel()}catch(e){}render();if(D.group&&!isT()){D.board={[U.board]:D.board?.[U.board]};await loadBoard(U.board);render()}}
  else if(a==='copy'){const txt=`Ассаляму алейкум! Приложение для уроков арабского: ${location.origin+location.pathname}\nЗарегистрируйтесь и введите код группы: ${d.v}`;try{await navigator.clipboard.writeText(txt);toast('Приглашение скопировано')}catch(e){toast('Код: '+d.v)}}
  else if(a==='asgopen'){U.openAsg=d.id;render();window.scrollTo(0,0)}
  else if(a==='asgback'){U.openAsg=null;render()}
