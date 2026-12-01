@@ -201,7 +201,7 @@ const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:D.me?.tz||'Europ
 const dstr=n=>{const x=new Date(today()+'T12:00:00Z');x.setUTCDate(x.getUTCDate()-n);return x.toISOString().slice(0,10)};
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)};
 const fail=e=>{console.error(e);toast(e?.message||'Ошибка. Попробуйте ещё раз')};
-const TYPES={written:'Письменная работа',mix:'Смешанный тест',ar2ru:'Арабский → русский',ru2ar:'Русский → арабский',listen:'Аудирование',build:'Сборка фраз'};
+const TYPES={mix:'Смешанный тест',ar2ru:'Арабский → русский',ru2ar:'Русский → арабский',listen:'Аудирование',build:'Сборка фраз',written:'Письменная работа'};
 
 /* ===== состояние ===== */
 const D={user:null,me:null,chapters:[],words:[],lines:[],group:null,groups:[],members:[],asg:[],subs:[],wsubs:[],prog:new Map(),gprog:[]};
