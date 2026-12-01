@@ -558,7 +558,7 @@ function nav(){$('nav').innerHTML=NAV[isT()?'te':'st'].map(([k,t])=>`<button dat
 function render(){langSel();if(!D.user){$('app').innerHTML=(!L&&enabledLangs().length>1)?pickView():authView();return}
  if(!D.me){$('app').innerHTML='<div class="loading">Загрузка…</div>';return}
  if(!isT()&&!D.group){$('nav').innerHTML='';$('app').innerHTML=V.join();return}
- nav();$('app').innerHTML=(V[U.tab]||V.home)();wHydrate()}
+ nav();$('app').innerHTML=(V[U.tab]||V.home)();wHydrate();aSync()}
 const mySub=id=>D.subs.find(s=>s.assignment_id===id&&s.student_id===D.user.id);
 const chName=id=>{const c=D.chapters.find(c=>c.id===id);return c?`Том ${c.book} · Глава ${c.number}`:'Все главы'};
 /* ===== письменные работы ===== */
@@ -623,7 +623,8 @@ async function wSend(){if(!WH||WH.busy)return;if(!WH.files.length){toast('Доб
   WH.busy=false;await wDraw();return
  }catch(e){if(up.length)sb.storage.from('homework').remove(up).catch(()=>{});fail(e)}
  if(WH)WH.busy=false;const b2=$('w-send');if(b2){b2.disabled=false;b2.textContent='Отправить'}}
-async function zWritten(){const ins=$('a-i').value.trim();if(!ins){toast('Напишите, что нужно сдать');return}
+function aSync(){const y=$('a-y');if(!y||!$('a-wbox'))return;const w=y.value==='written';$('a-wbox').style.display=w?'':'none';$('a-cbox').style.display=w?'none':'';$('a-nbox').style.display=w?'none':''}
+async function zWritten(){aSync();const ins=$('a-i').value.trim();if(!ins){toast('Напишите, что нужно сдать');$('a-i').focus();return}
  const r=await sb.from('assignments').insert({group_id:D.group.id,title:$('a-t').value.trim(),type:'written',instructions:ins,due_date:$('a-d').value||null}).select().single();if(r.error)throw r.error;
  const aid=r.data.id,body=$('a-rb').value.trim()||null,fl=[...($('a-rf').files||[])].slice(0,6);
  if(body||fl.length){const paths=[];
@@ -1369,7 +1370,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='fc'&&(e.key==='Enter'|
 document.addEventListener('input',e=>{if(e.target.id==='q'){U.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(pos,pos)}});
 document.addEventListener('change',async e=>{const t=e.target;try{
  if(t.id==='w-cam'||t.id==='w-file'){await wAdd([...t.files]);t.value='';return}
- if(t.id==='a-y'){const w=t.value==='written';$('a-wbox').style.display=w?'':'none';$('a-cbox').style.display=w?'none':'';$('a-nbox').style.display=w?'none':'';return}
+ if(t.id==='a-y'){aSync();return}
  if(t.id==='langsel'){await changeLang(t.value);return}
  if(t.dataset.bookall){document.querySelectorAll(`input[name=ex-ch][data-b="${t.dataset.bookall}"]`).forEach(i=>i.checked=t.checked)}
  else if(t.dataset.mv!==undefined&&t.tagName==='SELECT'){if(!t.value)return;const m=D.members.find(x=>x.id===t.dataset.mv),to=D.groups.find(x=>x.id===t.value);if(!m||!to)return;
