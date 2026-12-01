@@ -518,7 +518,7 @@ async function loadV2(gid){const uid=D.user.id;D.marks=new Map();D.tlog=[];D.exa
   if(!lm.error)D.marks=new Map(lm.data.map(m=>[m.chapter_id+':'+m.lesson,m]));if(!tl.error)D.tlog=tl.data;if(!ex.error)D.exams=ex.data;if(!st.error)D.exst=new Map((st.data||[]).map(x=>[x.exam_id,x]))}catch(e){console.error(e)}}
 async function loadTeacher(){
  const g=await sb.from('groups').select('*').eq('teacher_id',D.user.id).order('created_at');if(g.error)throw g.error;D.garch=g.data.filter(x=>x.archived_at);D.groups=g.data.filter(x=>!x.archived_at);
- {const q=await sb.from('grammar_questions').select('*').order('chapter_id').order('sort').order('id');D.gq=q.error?[]:q.data}
+ {let all=[],from=0;for(;;){const q=await sb.from('grammar_questions').select('*').order('chapter_id').order('sort').order('id').range(from,from+999);if(q.error){console.error(q.error);break}all=all.concat(q.data);if(q.data.length<1000)break;from+=1000}D.gq=all}
  D.gdl=[];D.gtl=[];D.exams=[];D.att=[];
  if(!D.groups.length){D.group=null;D.members=[];D.asg=[];D.subs=[];D.wsubs=[];D.gprog=[];D.gdl=[];D.gtl=[];D.exams=[];D.att=[];return}
  {const vg=visGroups(),cur=D.group&&D.groups.find(x=>x.id===D.group.id);if(cur&&(!vg.length||vg.find(x=>x.id===cur.id)))D.group=cur;else D.group=vg[0]||D.groups[0]}
