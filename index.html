@@ -101,6 +101,11 @@ td input{min-height:38px;padding:6px 8px}
 .err{color:var(--bad);font-weight:600;font-size:14px}
 .ov{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;display:none}
 .ov.show{display:block}
+.wgrid{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.wth{position:relative;display:flex;align-items:center;justify-content:center;width:96px;height:128px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--bg);text-decoration:none;color:inherit;font-weight:700}
+.wth img{width:100%;height:100%;object-fit:cover}
+.wx{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px;cursor:pointer}
+.wn{position:absolute;bottom:4px;left:6px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:0 6px;border-radius:8px}
 .qz{max-width:640px;margin:auto;padding:16px 16px 40px;min-height:100%;display:flex;flex-direction:column}
 .qtop{display:flex;gap:12px;align-items:center}
 .x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px}
@@ -196,10 +201,10 @@ const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:D.me?.tz||'Europ
 const dstr=n=>{const x=new Date(today()+'T12:00:00Z');x.setUTCDate(x.getUTCDate()-n);return x.toISOString().slice(0,10)};
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)};
 const fail=e=>{console.error(e);toast(e?.message||'Ошибка. Попробуйте ещё раз')};
-const TYPES={mix:'Смешанный тест',ar2ru:'Арабский → русский',ru2ar:'Русский → арабский',listen:'Аудирование',build:'Сборка фраз'};
+const TYPES={written:'Письменная работа',mix:'Смешанный тест',ar2ru:'Арабский → русский',ru2ar:'Русский → арабский',listen:'Аудирование',build:'Сборка фраз'};
 
 /* ===== состояние ===== */
-const D={user:null,me:null,chapters:[],words:[],lines:[],group:null,groups:[],members:[],asg:[],subs:[],prog:new Map(),gprog:[]};
+const D={user:null,me:null,chapters:[],words:[],lines:[],group:null,groups:[],members:[],asg:[],subs:[],wsubs:[],prog:new Map(),gprog:[]};
 const U={board:'week',tab:'home',auth:'login',ch:null,har:true,ru:true,rate:.85,filter:'all',q:'',openAsg:null,matCh:null,authErr:'',recovery:false};
 const A=s=>U.har?esc(s):esc(strip(s));
 /* ===== языки (интерфейс учителя всегда русский) ===== */
@@ -467,7 +472,9 @@ async function loadStudent(){
  const [g,mem,asg,subs,prog]=await Promise.all([sb.from('groups').select('*').eq('id',gid).single(),sb.from('group_members').select('student_id').eq('group_id',gid),sb.from('assignments').select('*').eq('group_id',gid).order('due_date'),sb.from('submissions').select('*').eq('student_id',D.user.id),sb.from('word_progress').select('*').eq('student_id',D.user.id)]);
  for(const r of [g,mem,asg,subs,prog])if(r.error)throw r.error;
  if(g.data.archived_at){D.group=null;return}
- D.group=g.data;D.asg=asg.data;D.subs=subs.data;D.prog=new Map(prog.data.map(p=>[p.word_id,p]));
+ D.group=g.data;D.asg=asg.data;D.subs=subs.data;
+ try{const w=await sb.from('written_subs').select('*').eq('student_id',D.user.id);D.wsubs=w.error?[]:w.data}catch(e){D.wsubs=[]}
+ D.prog=new Map(prog.data.map(p=>[p.word_id,p]));
  if(!U._chInit){const c0=D.chapters.find(x=>x.book===curBook());if(c0)U.ch=c0.id;U._chInit=true}
  const ids=mem.data.map(x=>x.student_id);const p=await sb.from('profiles').select('id,full_name,xp,streak,last_active').in('id',ids);if(p.error)throw p.error;D.members=p.data;
  try{const dl=await sb.from('daily_log').select('*').eq('student_id',D.user.id).gte('day',dstr(14));D.dlog=dl.error?[]:dl.data}catch(e){D.dlog=[]}
@@ -480,7 +487,7 @@ async function loadTeacher(){
  const g=await sb.from('groups').select('*').eq('teacher_id',D.user.id).order('created_at');if(g.error)throw g.error;D.garch=g.data.filter(x=>x.archived_at);D.groups=g.data.filter(x=>!x.archived_at);
  {const q=await sb.from('grammar_questions').select('*').order('chapter_id').order('sort').order('id');D.gq=q.error?[]:q.data}
  D.gdl=[];D.gtl=[];D.exams=[];D.att=[];
- if(!D.groups.length){D.group=null;D.members=[];D.asg=[];D.subs=[];D.gprog=[];D.gdl=[];D.gtl=[];D.exams=[];D.att=[];return}
+ if(!D.groups.length){D.group=null;D.members=[];D.asg=[];D.subs=[];D.wsubs=[];D.gprog=[];D.gdl=[];D.gtl=[];D.exams=[];D.att=[];return}
  {const vg=visGroups(),cur=D.group&&D.groups.find(x=>x.id===D.group.id);if(cur&&(!vg.length||vg.find(x=>x.id===cur.id)))D.group=cur;else D.group=vg[0]||D.groups[0]}
  const gid=D.group.id;
  const [mem,asg]=await Promise.all([sb.from('group_members').select('student_id,joined_at').eq('group_id',gid),sb.from('assignments').select('*').eq('group_id',gid).order('created_at',{ascending:false})]);
@@ -488,6 +495,7 @@ async function loadTeacher(){
  const ids=mem.data.map(x=>x.student_id);
  const [p,s,wp]=await Promise.all([ids.length?sb.from('profiles').select('id,full_name,xp,streak,last_active,daily_goal').in('id',ids):{data:[]},D.asg.length?sb.from('submissions').select('*').in('assignment_id',D.asg.map(a=>a.id)):{data:[]},ids.length?sb.from('word_progress').select('*').in('student_id',ids):{data:[]}]);
  for(const r of [p,s,wp])if(r.error)throw r.error;D.members=p.data;D.subs=s.data;D.gprogAll=wp.data;D.gprog=scopedProg();
+ try{const w=D.asg.length?await sb.from('written_subs').select('*').in('assignment_id',D.asg.map(a=>a.id)):{data:[]};D.wsubs=w.error?[]:w.data}catch(e){D.wsubs=[]}
  await loadT2(ids,gid)}
 async function loadT2(ids,gid){D.gdl=[];D.gtl=[];D.exams=[];D.att=[];
  try{const since=dstr(30);
@@ -525,10 +533,82 @@ function nav(){$('nav').innerHTML=NAV[isT()?'te':'st'].map(([k,t])=>`<button dat
 function render(){langSel();if(!D.user){$('app').innerHTML=(!L&&enabledLangs().length>1)?pickView():authView();return}
  if(!D.me){$('app').innerHTML='<div class="loading">Загрузка…</div>';return}
  if(!isT()&&!D.group){$('nav').innerHTML='';$('app').innerHTML=V.join();return}
- nav();$('app').innerHTML=(V[U.tab]||V.home)()}
+ nav();$('app').innerHTML=(V[U.tab]||V.home)();wHydrate()}
 const mySub=id=>D.subs.find(s=>s.assignment_id===id&&s.student_id===D.user.id);
-const pending=()=>D.asg.filter(a=>!mySub(a.id));
 const chName=id=>{const c=D.chapters.find(c=>c.id===id);return c?`Том ${c.book} · Глава ${c.number}`:'Все главы'};
+/* ===== письменные работы ===== */
+let WH=null;const SURL=new Map();
+const isW=a=>!!a&&a.type==='written';
+const wSub=id=>(D.wsubs||[]).find(s=>s.assignment_id===id&&s.student_id===D.user.id);
+const wDone=id=>{const s=wSub(id);return !!s&&s.status!=='redo'};
+const asgMeta=a=>isW(a)?`Письменная работа · ${a.due_date?'до '+fmt(a.due_date):'без срока'}`:`${TYPES[a.type]} · ${a.question_count} вопр. · ${esc(chName(a.chapter_id))} · до ${fmt(a.due_date)}`;
+async function signed(paths){const need=paths.filter(p=>!SURL.has(p)||SURL.get(p).t<Date.now());
+ if(need.length){const r=await sb.storage.from('homework').createSignedUrls(need,3600);if(r.error)throw r.error;r.data.forEach(x=>{if(x.signedUrl)SURL.set(x.path,{u:x.signedUrl,t:Date.now()+3000e3})})}
+ return paths.map(p=>SURL.get(p)?.u||'')}
+const wThumb=(p,u)=>/\.pdf$/i.test(p)?`<a class="wth" href="${esc(u)}" target="_blank" rel="noopener">📄 PDF</a>`:`<a class="wth" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Страница работы" loading="lazy"></a>`;
+async function wHydrate(){const els=[...document.querySelectorAll('[data-wpaths]')];if(!els.length)return;
+ try{const all=[...new Set(els.flatMap(e=>e.dataset.wpaths.split('|').filter(Boolean)))];if(all.length)await signed(all);
+  els.forEach(e=>{const ps=e.dataset.wpaths.split('|').filter(Boolean);e.innerHTML=ps.map(p=>wThumb(p,SURL.get(p)?.u||'')).join('');e.removeAttribute('data-wpaths')})}catch(err){console.error(err)}}
+async function packImg(f){
+ if(f.type==='application/pdf'){if(f.size>9.5*1048576)throw new Error('PDF больше 9 МБ');return f}
+ if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name||''))throw new Error('Можно прикладывать фото или PDF');
+ try{const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});
+  const k=Math.min(1,1800/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);if(bmp.close)bmp.close();
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));if(!b)throw 0;return b}
+ catch(e){if(/^image\/(jpeg|png|webp)$/.test(f.type)&&f.size<=9.5*1048576)return f;throw new Error('Не удалось обработать фото. Сделайте снимок заново')}}
+async function wOpen(id){const a=D.asg.find(x=>x.id===id);if(!a)return;WH={a,files:[],busy:false};$('ov').classList.add('show');await wDraw()}
+function wPrev(){const el=$('w-prev');if(!el||!WH)return;
+ el.innerHTML=WH.files.map((f,i)=>`<div class="wth">${f.blob.type==='application/pdf'?'📄 PDF':`<img src="${f.url}" alt="Страница ${i+1}">`}<button type="button" class="wx" data-act="wdel" data-i="${i}" aria-label="Убрать файл">✕</button><span class="wn">${i+1}</span></div>`).join('')}
+async function wAdd(list){if(!WH)return;
+ for(const f of list){if(WH.files.length>=10){toast('Не больше 10 файлов');break}
+  try{const b=await packImg(f);WH.files.push({blob:b,url:URL.createObjectURL(b)})}catch(e){toast(e.message||'Не удалось добавить файл')}}
+ wPrev()}
+async function wDraw(){if(!WH)return;const a=WH.a,s=wSub(a.id);let ref=null;
+ if(s){try{const r=await sb.from('assignment_refs').select('*').eq('assignment_id',a.id).maybeSingle();ref=r.data}catch(e){console.error(e)}}
+ if(!WH)return;
+ const st=s?(s.status==='checked'?'<span class="tag ok">Принято учителем ✓</span>':s.status==='redo'?'<span class="tag late">Нужно переделать</span>':`<span class="tag ok">Сдано${s.late?' с опозданием':''}</span>`):'';
+ $('ov').innerHTML=`<div class="qz"><div><button class="chip" data-act="close">← Назад</button></div>
+ <h1 style="margin-top:14px">${esc(a.title)}</h1><p class="mut small">${esc(asgMeta(a))}</p>
+ ${a.instructions?`<div class="card" style="white-space:pre-wrap">${esc(a.instructions)}</div>`:''}
+ ${s?`<div style="margin:14px 0 6px">${st}</div>${s.teacher_comment?`<div class="card"><span class="tag">Учитель</span> ${esc(s.teacher_comment)}</div>`:''}<div class="wgrid" data-wpaths="${esc(s.files.join('|'))}"></div>${s.note?`<p class="small mut">Ваша заметка: ${esc(s.note)}</p>`:''}`:''}
+ ${ref&&(ref.body||(ref.files||[]).length)?`<h2>Эталон</h2><div class="card">${ref.body?`<div style="white-space:pre-wrap">${esc(ref.body)}</div>`:''}<div class="wgrid" data-wpaths="${esc((ref.files||[]).join('|'))}"></div></div>`:''}
+ ${!s||s.status!=='checked'?`<h2>${!s?'Сдать работу':s.status==='redo'?'Отправить заново':'Заменить работу'}</h2>
+ <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-act="wpick" data-k="w-cam">📷 Сфотографировать</button><button type="button" class="btn alt" data-act="wpick" data-k="w-file">🖼 Выбрать фото или файл</button></div>
+ <input type="file" id="w-cam" accept="image/*" capture="environment" hidden><input type="file" id="w-file" accept="image/*,application/pdf" multiple hidden>
+ <div class="wgrid" id="w-prev"></div>
+ <label for="w-note" class="small mut">Заметка учителю (необязательно)</label><textarea id="w-note" rows="2" maxlength="300" style="width:100%"></textarea>
+ <button class="btn" id="w-send" data-act="wsend" style="width:100%;margin-top:12px">Отправить</button>
+ <p class="small mut">Фотографируйте при хорошем свете, чтобы текст читался. До 10 файлов.</p>`:''}</div>`;
+ wPrev();wHydrate()}
+async function wSend(){if(!WH||WH.busy)return;if(!WH.files.length){toast('Добавьте фото или файл');return}
+ WH.busy=true;const btn=$('w-send'),uid=D.user.id,aid=WH.a.id,up=[];if(btn)btn.disabled=true;
+ try{
+  for(let i=0;i<WH.files.length;i++){const f=WH.files[i];if(btn)btn.textContent=`Загружаем ${i+1} из ${WH.files.length}…`;
+   const ty=f.blob.type,ext=ty==='application/pdf'?'pdf':ty==='image/png'?'png':ty==='image/webp'?'webp':'jpg';
+   const p=`${uid}/${aid}/${Date.now()}-${i}.${ext}`;
+   const u=await sb.storage.from('homework').upload(p,f.blob,{contentType:ty||'image/jpeg',upsert:false});if(u.error)throw u.error;up.push(p)}
+  const old=wSub(aid)?.files||[];
+  const r=await sb.rpc('written_submit',{p_assignment:aid,p_files:up,p_note:$('w-note')?.value||null});if(r.error)throw r.error;
+  const {xp,...row}=r.data;const i=D.wsubs.findIndex(x=>x.id===row.id);if(i>=0)D.wsubs[i]=row;else D.wsubs.push(row);
+  if(old.length)sb.storage.from('homework').remove(old).catch(()=>{});
+  WH.files.forEach(f=>URL.revokeObjectURL(f.url));WH.files=[];
+  try{await loadMe()}catch(e){}
+  toast(xp?`Работа отправлена · +${xp} очков`:'Работа отправлена');
+  WH.busy=false;await wDraw();return
+ }catch(e){if(up.length)sb.storage.from('homework').remove(up).catch(()=>{});fail(e)}
+ if(WH)WH.busy=false;const b2=$('w-send');if(b2){b2.disabled=false;b2.textContent='Отправить'}}
+async function zWritten(){const ins=$('a-i').value.trim();if(!ins){toast('Напишите, что нужно сдать');return}
+ const r=await sb.from('assignments').insert({group_id:D.group.id,title:$('a-t').value.trim(),type:'written',instructions:ins,due_date:$('a-d').value||null}).select().single();if(r.error)throw r.error;
+ const aid=r.data.id,body=$('a-rb').value.trim()||null,fl=[...($('a-rf').files||[])].slice(0,6);
+ if(body||fl.length){const paths=[];
+  try{for(let i=0;i<fl.length;i++){const b=await packImg(fl[i]);const p=`ref/${aid}/${Date.now()}-${i}.jpg`;const u=await sb.storage.from('homework').upload(p,b,{contentType:b.type||'image/jpeg'});if(u.error)throw u.error;paths.push(p)}
+   const q=await sb.from('assignment_refs').insert({assignment_id:aid,body,files:paths});if(q.error)throw q.error}
+  catch(e){console.error(e);toast('Задание создано, но эталон не загрузился')}}
+ toast('Задание отправлено группе');await loadTeacher();render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="wpick"]');if(b)$(b.dataset.k)?.click()});
+
+const pending=()=>D.asg.filter(a=>isW(a)?!wDone(a.id):!mySub(a.id));
 
 const V={
 join(){return `<div class="auth"><div class="cover"><div class="ar big">مَرْحَبًا</div><p>${esc(D.me.full_name)}, введите код группы, который дал вам учитель</p></div>
@@ -549,7 +629,7 @@ home(){const me=D.me,p=pending()[0],xpIn=me.xp%200,dn=['Пн','Вт','Ср','Ч�
  <button class="btn sun" style="width:100%;margin-top:16px" data-act="z_quick" ${ws.length>=4?'':'disabled'}>Быстрая тренировка</button></div></section>
  <div class="grid" style="margin-top:14px">
  ${recCard(ch)}
- <div class="card">${p?`<span class="tag late">Задание до ${fmt(p.due_date)}</span><h3 style="margin-top:8px">${esc(p.title)}</h3><p class="mut small" style="margin:0 0 12px">${TYPES[p.type]} · ${p.question_count} вопросов</p><button class="btn" data-act="hw" data-id="${p.id}">Выполнить</button>`:`<span class="tag ok">Все задания сданы</span><h3 style="margin-top:8px">Отлично!</h3><p class="mut small">Новые задания появятся здесь.</p>`}</div>
+ <div class="card">${p?`<span class="tag late">${p.due_date?'Задание до '+fmt(p.due_date):'Задание без срока'}</span><h3 style="margin-top:8px">${esc(p.title)}</h3><p class="mut small" style="margin:0 0 12px">${isW(p)?'Письменная работа':TYPES[p.type]+' · '+p.question_count+' вопросов'}</p><button class="btn" data-act="hw" data-id="${p.id}">${isW(p)?'Сдать работу':'Выполнить'}</button>`:`<span class="tag ok">Все задания сданы</span><h3 style="margin-top:8px">Отлично!</h3><p class="mut small">Новые задания появятся здесь.</p>`}</div>
  ${wd?`<div class="card" style="text-align:center"><span class="tag">Слово дня</span><div class="ar" style="font-size:42px;margin:6px 0">${A(wd.ar)}</div><div class="mut">${esc(wd.ru)}</div><button class="play" style="margin:10px auto 0" data-say="w:${wd.id}" aria-label="Слушать">${PLAY}</button></div>`:''}
  </div>
  <h2>Рейтинг группы «${esc(D.group.name)}»</h2>
@@ -616,9 +696,12 @@ words(){const q=U.q.trim().toLowerCase();const pr=id=>D.prog.get(id)||{};
  <div class="row" style="margin:12px 0">${[['all','Все'],['learn','Учу'],['known','Знаю'],['mist','С ошибками']].map(([k,t])=>`<button class="chip ${U.filter===k?'on':''}" data-filter="${k}">${t}</button>`).join('')}</div>
  <div class="list">${list.length?list.map(w=>`<div class="item"><button class="play" data-say="w:${w.id}" aria-label="Слушать">${PLAY}</button><div class="grow"><b>${esc(w.ru)}</b><div class="small mut">${esc(w.tr)}${pr(w.id).mistakes?` · ошибок: ${pr(w.id).mistakes}`:''}</div></div><span class="ar wrd">${A(w.ar)}</span><button class="chip ${pr(w.id).known?'on':''}" data-known="${w.id}">${pr(w.id).known?'Знаю':'Учу'}</button></div>`).join(''):'<p class="mut">Ничего не найдено.</p>'}</div>`},
 
-hw(){return `<h1>Домашние задания</h1><p class="mut">Результат уходит учителю сразу после выполнения. Каждое задание сдаётся один раз.</p>
- <div class="list" style="margin-top:14px">${D.asg.length?D.asg.slice().sort((a,b)=>!!mySub(a.id)-!!mySub(b.id)||(a.due_date||'').localeCompare(b.due_date||'')).map(a=>{const s=mySub(a.id);const late=!s&&a.due_date&&a.due_date<today();
- return `<div class="item"><div class="grow"><b>${esc(a.title)}</b><div class="small mut">${TYPES[a.type]} · ${a.question_count} вопр. · ${esc(chName(a.chapter_id))} · до ${fmt(a.due_date)}</div>${s?.teacher_comment?`<div style="margin-top:6px"><span class="tag">Учитель</span> ${esc(s.teacher_comment)}</div>`:''}</div>${s?`<span class="tag ok">${s.score}%</span>`:`${late?'<span class="tag late">просрочено</span>':''}<button class="btn" data-act="hw" data-id="${a.id}">Начать</button>`}</div>`}).join(''):'<p class="mut">Заданий пока нет.</p>'}</div>`},
+hw(){const done=a=>isW(a)?wDone(a.id):!!mySub(a.id);return `<h1>Домашние задания</h1><p class="mut">Результат уходит учителю сразу после выполнения. Тесты сдаются один раз, письменные работы можно заменить, пока учитель их не принял.</p>
+ <div class="list" style="margin-top:14px">${D.asg.length?D.asg.slice().sort((a,b)=>done(a)-done(b)||(a.due_date||'9999').localeCompare(b.due_date||'9999')).map(a=>{
+  if(isW(a)){const w=wSub(a.id),late=(!w||w.status==='redo')&&a.due_date&&a.due_date<today();
+   return `<div class="item"><div class="grow"><b>${esc(a.title)}</b><div class="small mut">${esc(asgMeta(a))}</div>${w?.teacher_comment?`<div style="margin-top:6px"><span class="tag">Учитель</span> ${esc(w.teacher_comment)}</div>`:''}</div>${w?(w.status==='checked'?'<span class="tag ok">Принято ✓</span>':w.status==='redo'?'<span class="tag late">Переделать</span>':`<span class="tag ok">Сдано${w.late?' с опозданием':''}</span>`):(late?'<span class="tag late">просрочено</span>':'')}<button class="btn" data-act="hw" data-id="${a.id}">${!w?'Сдать работу':w.status==='redo'?'Переделать':'Открыть'}</button></div>`}
+  const s=mySub(a.id);const late=!s&&a.due_date&&a.due_date<today();
+  return `<div class="item"><div class="grow"><b>${esc(a.title)}</b><div class="small mut">${asgMeta(a)}</div>${s?.teacher_comment?`<div style="margin-top:6px"><span class="tag">Учитель</span> ${esc(s.teacher_comment)}</div>`:''}</div>${s?`<span class="tag ok">${s.score}%</span>`:`${late?'<span class="tag late">просрочено</span>':''}<button class="btn" data-act="hw" data-id="${a.id}">Начать</button>`}</div>`}).join(''):'<p class="mut">Заданий пока нет.</p>'}</div>`},
 
 /* ----- учитель ----- */
 group(){const vis=visGroups();
@@ -642,16 +725,33 @@ group(){const vis=visGroups();
 asg(){if(!D.group)return V.group();
  if(U.openAsg){const a=D.asg.find(x=>x.id===U.openAsg);if(a)return V.asgOne(a)}
  return `<h1>Задания · ${esc(D.group.name)}</h1>
- <div class="list" style="margin:14px 0 8px">${D.asg.length?D.asg.map(a=>{const c=D.subs.filter(s=>s.assignment_id===a.id).length;return `<button class="item" data-act="asgopen" data-id="${a.id}" style="text-align:start;width:100%"><div class="grow"><b>${esc(a.title)}</b><div class="small mut">${TYPES[a.type]} · ${a.question_count} вопр. · ${esc(chName(a.chapter_id))} · до ${fmt(a.due_date)}</div></div><span class="tag ${c>=D.members.length&&c?'ok':''}">сдали ${c} из ${D.members.length}</span></button>`}).join(''):'<p class="mut">Заданий ещё нет.</p>'}</div>
+ <div class="list" style="margin:14px 0 8px">${D.asg.length?D.asg.map(a=>{const c=isW(a)?D.wsubs.filter(s=>s.assignment_id===a.id).length:D.subs.filter(s=>s.assignment_id===a.id).length;return `<button class="item" data-act="asgopen" data-id="${a.id}" style="text-align:start;width:100%"><div class="grow"><b>${esc(a.title)}</b><div class="small mut">${asgMeta(a)}</div></div><span class="tag ${c>=D.members.length&&c?'ok':''}">сдали ${c} из ${D.members.length}</span></button>`}).join(''):'<p class="mut">Заданий ещё нет.</p>'}</div>
  <h2>Новое задание</h2><form class="form card" id="f-asg">
  <div><label for="a-t">Название</label><input type="text" id="a-t" required placeholder="Например: слова главы 1"></div>
- <div><label for="a-c">Глава</label><select id="a-c"><option value="">Все главы</option>${D.chapters.map(c=>`<option value="${c.id}">Том ${c.book} · Глава ${c.number} — ${esc(c.title)}</option>`).join('')}</select></div>
+ <div id="a-cbox"><label for="a-c">Глава</label><select id="a-c"><option value="">Все главы</option>${D.chapters.map(c=>`<option value="${c.id}">Том ${c.book} · Глава ${c.number} — ${esc(c.title)}</option>`).join('')}</select></div>
  <div><label for="a-y">Тип упражнения</label><select id="a-y">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div>
- <div class="row"><div style="flex:1"><label for="a-n">Вопросов</label><select id="a-n"><option>4</option><option>6</option><option selected>8</option><option>10</option><option>15</option></select></div>
- <div style="flex:1"><label for="a-d">Срок сдачи</label><input type="date" id="a-d" value="${new Date(Date.now()+3*864e5).toISOString().slice(0,10)}"></div></div>
+ <div id="a-wbox" style="display:none"><label for="a-i">Что нужно сдать</label><textarea id="a-i" rows="3" maxlength="1000" placeholder="Например: перепишите диалог урока 3 и переведите его письменно" style="width:100%"></textarea>
+ <label for="a-rb" style="display:block;margin-top:10px">Эталон ответа (необязательно, ученик увидит его после сдачи)</label><textarea id="a-rb" rows="3" maxlength="3000" style="width:100%"></textarea>
+ <label for="a-rf" class="small mut" style="display:block;margin-top:6px">Фото эталона (необязательно)</label><input type="file" id="a-rf" accept="image/*" multiple></div>
+ <div class="row"><div style="flex:1" id="a-nbox"><label for="a-n">Вопросов</label><select id="a-n"><option>4</option><option>6</option><option selected>8</option><option>10</option><option>15</option></select></div>
+ <div style="flex:1"><label for="a-d">Срок сдачи (можно очистить)</label><input type="date" id="a-d" value="${new Date(Date.now()+3*864e5).toISOString().slice(0,10)}"></div></div>
  <button class="btn">Отправить группе</button></form>`},
 
-asgOne(a){return `<button class="chip" data-act="asgback">← Все задания</button><h1 style="margin-top:14px">${esc(a.title)}</h1>
+asgW(a){const subs=D.wsubs.filter(s=>s.assignment_id===a.id);const mem=D.members.slice().sort((x,y)=>x.full_name.localeCompare(y.full_name));
+ const by=new Set(subs.map(s=>s.student_id)),miss=mem.filter(m=>!by.has(m.id)),nw=subs.filter(s=>s.status==='accepted').length,ord={accepted:0,redo:1,checked:2};
+ const rows=subs.slice().sort((x,y)=>ord[x.status]-ord[y.status]||(x.submitted_at<y.submitted_at?-1:1)).map(s=>{const m=D.members.find(x=>x.id===s.student_id);
+  return `<div class="item" style="flex-wrap:wrap"><div class="grow"><b>${esc(m?.full_name||'—')}</b><div class="small mut">${new Date(s.updated_at||s.submitted_at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${s.late?' · с опозданием':''} · файлов: ${s.files.length}</div>${s.note?`<div class="small" style="margin-top:4px">${esc(s.note)}</div>`:''}${s.teacher_comment?`<div class="small" style="margin-top:4px"><span class="tag">Вы</span> ${esc(s.teacher_comment)}</div>`:''}</div>
+  ${s.status==='checked'?'<span class="tag ok">Принято</span>':s.status==='redo'?'<span class="tag late">Ждём переделку</span>':'<span class="tag">Новая</span>'}
+  <div class="wgrid" data-wpaths="${esc(s.files.join('|'))}" style="flex-basis:100%"></div>
+  <div class="row" style="flex-basis:100%;gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="wrev" data-id="${s.id}" data-st="checked">Принято ✓</button><button class="btn sm alt" data-act="wrev" data-id="${s.id}" data-st="redo" data-c="Плохо видно. Сфотографируйте заново при хорошем свете">Переделать: нечитаемо</button><button class="btn sm alt" data-act="wrev" data-id="${s.id}" data-st="redo" data-c="Есть ошибки. Исправьте и отправьте снова">Переделать: ошибки</button></div>
+  <div class="row" style="flex-basis:100%"><input type="text" data-wc maxlength="300" placeholder="Свой комментарий (необязательно, заменит готовый)" style="flex:1"></div></div>`}).join('');
+ return `<button class="chip" data-act="asgback">← Все задания</button><h1 style="margin-top:14px">${esc(a.title)}</h1>
+ <p class="mut">${esc(asgMeta(a))}</p>${a.instructions?`<div class="card" style="white-space:pre-wrap">${esc(a.instructions)}</div>`:''}
+ <div class="card" style="margin-top:14px"><b>Сдали ${subs.length} из ${mem.length}</b>${nw?` · новых: ${nw}`:''}<div class="small mut" style="margin-top:4px">${mem.length?(miss.length?`Не сдали: ${miss.map(m=>esc(m.full_name)).join(', ')}`:'Сдали все'):'В группе пока нет учеников'}</div>${nw?`<button class="btn sm" data-act="wall" data-id="${a.id}" style="margin-top:10px">Принять все новые (${nw})</button>`:''}</div>
+ <div class="list" style="margin-top:14px">${rows||'<p class="mut">Работ пока нет.</p>'}</div>
+ <div class="row" style="margin-top:20px"><button class="btn del" data-act="asgdel" data-id="${a.id}">Удалить задание</button></div>`},
+
+asgOne(a){if(isW(a))return V.asgW(a);return `<button class="chip" data-act="asgback">← Все задания</button><h1 style="margin-top:14px">${esc(a.title)}</h1>
  <p class="mut">${TYPES[a.type]} · ${a.question_count} вопр. · ${esc(chName(a.chapter_id))} · до ${fmt(a.due_date)}</p>
  <div class="list" style="margin-top:14px">${D.members.slice().sort((x,y)=>x.full_name.localeCompare(y.full_name)).map(m=>{const s=D.subs.find(s=>s.assignment_id===a.id&&s.student_id===m.id);
  return `<div class="item"><div class="grow"><b>${esc(m.full_name)}</b>${s?`<div class="small mut">сдано ${new Date(s.submitted_at).toLocaleDateString('ru-RU')}${s.answers?.bad?.length?` · ошибки: ${s.answers.bad.map(id=>{const w=D.words.find(w=>w.id===id);return w?esc(w.ru):''}).filter(Boolean).join(', ')}`:''}</div>`:''}</div>
@@ -1204,15 +1304,21 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  else if(a==='quiz')startQuiz(d.type,+d.n,d.ch?+d.ch:null,null,+d.les||0);
  else if(a==='part'){U.part={k:d.k,les:+d.les||0};render();window.scrollTo(0,0)}
  else if(a==='partback'){U.part=null;render();window.scrollTo(0,0)}
- else if(a==='hw'){const x=D.asg.find(x=>x.id===d.id);if(x)startQuiz(x.type,x.question_count,x.chapter_id,x.id)}
+ else if(a==='hw'){const x=D.asg.find(x=>x.id===d.id);if(x&&isW(x))await wOpen(x.id);else if(x)startQuiz(x.type,x.question_count,x.chapter_id,x.id)}
+ else if(a==='wdel'){const f=WH?.files[+d.i];if(f){URL.revokeObjectURL(f.url);WH.files.splice(+d.i,1);wPrev()}}
+ else if(a==='wsend')await wSend();
+ else if(a==='wrev'){const inp=t.closest('.item')?.querySelector('input[data-wc]');const c=(inp?.value||'').trim()||d.c||null;
+  const r=await sb.rpc('written_review',{p_sub:d.id,p_status:d.st,p_comment:c});if(r.error)throw r.error;const i=D.wsubs.findIndex(x=>x.id===d.id);if(i>=0)D.wsubs[i]=r.data;toast(d.st==='checked'?'Принято':'Отправлено на доработку');render()}
+ else if(a==='wall'){const todo=D.wsubs.filter(x=>x.assignment_id===d.id&&x.status==='accepted');for(const w of todo){const r=await sb.rpc('written_review',{p_sub:w.id,p_status:'checked',p_comment:null});if(r.error)throw r.error;const i=D.wsubs.findIndex(x=>x.id===w.id);if(i>=0)D.wsubs[i]=r.data}toast('Принято работ: '+todo.length);render()}
  else if(a==='cards')startCards(d.ch?+d.ch:null,+d.les||0);
  else if(a==='check'){const q=Q.list[Q.at];answer(Q.built.map(ti=>q.tiles[ti]).join(' ')===q.t.join(' '))}
  else if(a==='next')await qNext();
- else if(a==='close'){$('ov').classList.remove('show');$('ov').innerHTML='';Q=null;F=null;DS=null;E=null;if(ETM){clearInterval(ETM);ETM=null}if(DREC){try{DREC.stop()}catch(e){}}try{speechSynthesis.cancel()}catch(e){}render();if(D.group&&!isT()){D.board={[U.board]:D.board?.[U.board]};await loadBoard(U.board);render()}}
+ else if(a==='close'){if(WH){WH.files.forEach(f=>URL.revokeObjectURL(f.url));WH=null}$('ov').classList.remove('show');$('ov').innerHTML='';Q=null;F=null;DS=null;E=null;if(ETM){clearInterval(ETM);ETM=null}if(DREC){try{DREC.stop()}catch(e){}}try{speechSynthesis.cancel()}catch(e){}render();if(D.group&&!isT()){D.board={[U.board]:D.board?.[U.board]};await loadBoard(U.board);render()}}
  else if(a==='copy'){const txt=`Ассаляму алейкум! Приложение для уроков арабского: ${location.origin+location.pathname}\nЗарегистрируйтесь и введите код группы: ${d.v}`;try{await navigator.clipboard.writeText(txt);toast('Приглашение скопировано')}catch(e){toast('Код: '+d.v)}}
  else if(a==='asgopen'){U.openAsg=d.id;render();window.scrollTo(0,0)}
  else if(a==='asgback'){U.openAsg=null;render()}
  else if(a==='asgdel'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Точно удалить? Результаты учеников тоже удалятся';return}
+  {const x=D.asg.find(x=>x.id===d.id);if(isW(x)){const ps=D.wsubs.filter(w=>w.assignment_id===x.id).flatMap(w=>w.files);const rf=await sb.from('assignment_refs').select('files').eq('assignment_id',x.id).maybeSingle();ps.push(...(rf.data?.files||[]));if(ps.length)await sb.storage.from('homework').remove(ps)}}
   const r=await sb.from('assignments').delete().eq('id',d.id);if(r.error)throw r.error;U.openAsg=null;toast('Задание удалено');await reloadAll()}
  else if(a==='repeat'){const agg=new Map();for(const p of D.gprog)if(p.mistakes)agg.set(p.word_id,(agg.get(p.word_id)||0)+p.mistakes);
   const r=await sb.from('assignments').insert({group_id:D.group.id,title:'Повторение трудных слов',type:'mix',question_count:Math.min(10,Math.max(4,agg.size)),due_date:new Date(Date.now()+3*864e5).toISOString().slice(0,10)});if(r.error)throw r.error;toast('Задание отправлено группе');await reloadAll()}
@@ -1237,6 +1343,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
 document.addEventListener('keydown',e=>{if(e.target.id==='fc'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click()}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){U.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(pos,pos)}});
 document.addEventListener('change',async e=>{const t=e.target;try{
+ if(t.id==='w-cam'||t.id==='w-file'){await wAdd([...t.files]);t.value='';return}
+ if(t.id==='a-y'){const w=t.value==='written';$('a-wbox').style.display=w?'':'none';$('a-cbox').style.display=w?'none':'';$('a-nbox').style.display=w?'none':'';return}
  if(t.id==='langsel'){await changeLang(t.value);return}
  if(t.dataset.bookall){document.querySelectorAll(`input[name=ex-ch][data-b="${t.dataset.bookall}"]`).forEach(i=>i.checked=t.checked)}
  else if(t.dataset.mv!==undefined&&t.tagName==='SELECT'){if(!t.value)return;const m=D.members.find(x=>x.id===t.dataset.mv),to=D.groups.find(x=>x.id===t.value);if(!m||!to)return;
@@ -1262,7 +1370,7 @@ document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault()
  if(f.id==='f-join'){const r=await sb.rpc('join_group',{code:$('j-code').value});if(r.error)throw r.error;toast('Вы в группе!');U.tab='home';await loadStudent();render();return}
  if(f.id==='f-gren'){const nm=$('g-ren').value.trim();if(!nm){toast('Введите название');return}const r=await sb.from('groups').update({name:nm}).eq('id',D.group.id);if(r.error)throw r.error;D.group.name=nm;toast('Название изменено');await loadTeacher();render();return}
  if(f.id==='f-group'){const r=await sb.from('groups').insert({name:$('g-name').value.trim(),teacher_id:D.user.id,section:U.sec==='male'||U.sec==='female'?U.sec:null,current_book:+($('g-book0')?.value)||1}).select().single();if(r.error)throw r.error;D.group=r.data;toast('Группа создана');await loadTeacher();render();return}
- if(f.id==='f-asg'){const ch=$('a-c').value;const r=await sb.from('assignments').insert({group_id:D.group.id,title:$('a-t').value.trim(),type:$('a-y').value,question_count:+$('a-n').value,chapter_id:ch?+ch:null,due_date:$('a-d').value||null});if(r.error)throw r.error;toast('Задание отправлено группе');await loadTeacher();render();return}
+ if(f.id==='f-asg'){if($('a-y').value==='written'){await zWritten();return}const ch=$('a-c').value;const r=await sb.from('assignments').insert({group_id:D.group.id,title:$('a-t').value.trim(),type:$('a-y').value,question_count:+$('a-n').value,chapter_id:ch?+ch:null,due_date:$('a-d').value||null});if(r.error)throw r.error;toast('Задание отправлено группе');await loadTeacher();render();return}
  if(f.id==='f-ch'){const c=D.chapters.find(x=>x.id===U.matCh);const upd={book:+$('c-b').value||1,number:+$('c-n').value||1,title:$('c-t').value.trim()||'Без названия',title_ar:$('c-ta').value.trim()||null,grammar:$('c-g').value.trim()||null};
   const r=await sb.from('chapters').update(upd).eq('id',c.id);if(r.error)throw r.error;Object.assign(c,upd);D.chapters.sort((a,b)=>a.book-b.book||a.number-b.number);toast('Глава сохранена');render();return}
  if(f.dataset.sub){const v=f.querySelector('input').value.trim()||null;const r=await sb.from('submissions').update({teacher_comment:v}).eq('id',f.dataset.sub);if(r.error)throw r.error;const s=D.subs.find(s=>s.id===f.dataset.sub);if(s)s.teacher_comment=v;toast('Комментарий сохранён');return}
