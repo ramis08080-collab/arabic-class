@@ -542,7 +542,7 @@ async function saveTheme(){if(!(D.user&&D.me))return;const r=await sb.rpc('set_t
 function syncTheme(){const me=D.me;if(!me)return;
  if(me.theme){if(me.theme!==TH.t||(me.theme_mode||'auto')!==TH.m)applyTheme(me.theme,me.theme_mode||'auto')}
  else if(TH.t!=='indigo'||TH.m!=='auto')saveTheme()}
-const SITE_URL=()=>window.Capacitor?.isNativePlatform?.()?'https://ramis08080-collab.github.io/arabic-class/':location.origin+location.pathname;
+const SITE_URL=()=>window.Capacitor?.isNativePlatform?.()?'https://arabic.darulmaarif.ru/':location.origin+location.pathname;
 const NATIVE=()=>!!window.Capacitor?.isNativePlatform?.();
 const LNOT=()=>window.Capacitor?.Plugins?.LocalNotifications;
 const RMD=()=>{try{return localStorage.getItem('remind')||''}catch(e){return ''}};
@@ -557,7 +557,7 @@ function themeHtml(){const st=D.user&&D.me&&!isT();return `<div class="thp" role
  <div class="mut small">Режим</div><div class="thm">${TMODES.map(([k,n])=>`<button type="button" class="chip ${TH.m===k?'on':''}" data-thm="${k}" aria-pressed="${TH.m===k}">${n}</button>`).join('')}</div>
  ${NATIVE()?`<div class="mut small">Ежедневное напоминание</div><div class="thm"><input type="time" id="rmd-t" value="${RMD()||'18:00'}" style="width:auto"><button type="button" class="chip ${RMD()?'on':''}" data-rmd="on">${RMD()?'Включено':'Включить'}</button>${RMD()?'<button type="button" class="chip" data-rmd="off">Выключить</button>':''}</div>`:''}
  <button type="button" class="btn" data-thx style="width:100%">Готово</button>
- <p class="small" style="text-align:center;margin:14px 0 0"><a href="https://ramis08080-collab.github.io/arabic-class/privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a></p>
+ <p class="small" style="text-align:center;margin:14px 0 0"><a href="https://arabic.darulmaarif.ru/privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a></p>
  ${st?(SET_DEL?`<div style="margin-top:14px;padding:12px;border:1px solid var(--bad);border-radius:12px"><b style="color:var(--bad)">Удалить аккаунт навсегда?</b><p class="small" style="margin:6px 0 10px">Будут удалены ваш прогресс, выученные слова, ответы, результаты экзаменов и фотографии домашних заданий. Восстановить их будет нельзя.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-del="yes" style="background:var(--bad);color:light-dark(#fff,#121026)">Да, удалить</button><button type="button" class="btn alt sm" data-del="no">Отмена</button></div></div>`
   :`<p style="text-align:center;margin:8px 0 0"><button type="button" class="btn del sm" data-del="ask">Удалить аккаунт</button></p>`):''}
 </div>`}
