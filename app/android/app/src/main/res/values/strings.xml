@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Класс арабского</string>
+    <string name="title_activity_main">Класс арабского</string>
+    <string name="package_name">ru.darulmaarif.arabic</string>
+    <string name="custom_url_scheme">ru.darulmaarif.arabic</string>
+</resources>

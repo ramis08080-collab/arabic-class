@@ -539,13 +539,14 @@ async function saveTheme(){if(!(D.user&&D.me))return;const r=await sb.rpc('set_t
 function syncTheme(){const me=D.me;if(!me)return;
  if(me.theme){if(me.theme!==TH.t||(me.theme_mode||'auto')!==TH.m)applyTheme(me.theme,me.theme_mode||'auto')}
  else if(TH.t!=='indigo'||TH.m!=='auto')saveTheme()}
+const SITE_URL=()=>window.Capacitor?.isNativePlatform?.()?'https://ramis08080-collab.github.io/arabic-class/':location.origin+location.pathname;
 const NATIVE=()=>!!window.Capacitor?.isNativePlatform?.();
 const LNOT=()=>window.Capacitor?.Plugins?.LocalNotifications;
 const RMD=()=>{try{return localStorage.getItem('remind')||''}catch(e){return ''}};
 async function setRemind(v){const n=LNOT();if(!n)return;try{
  await n.cancel({notifications:[{id:1}]}).catch(()=>{});
  if(v){const p=await n.requestPermissions();if(p.display!=='granted'){toast(t('Разрешите уведомления в настройках телефона'));v=''}
-  else{const [h,m]=v.split(':').map(Number);await n.schedule({notifications:[{id:1,title:t('Класс арабского'),body:t('Пора выполнить дневную норму слов'),schedule:{on:{hour:h,minute:m},allowWhileIdle:true}}]})}}
+  else{const [h,m]=v.split(':').map(Number);await n.schedule({notifications:[{id:1,title:t('Класс арабского'),body:t('Пора выполнить дневную норму слов'),schedule:{on:{hour:h,minute:m}},isExactNotification:false}]})}}
  localStorage.setItem('remind',v)}catch(e){toast(t('Не удалось сохранить напоминание'))}}
 let SET_DEL=0;
 function themeHtml(){const st=D.user&&D.me&&!isT();return `<div class="thp" role="dialog" aria-modal="true" aria-label="Настройки"><h3 style="margin:0 0 6px">Настройки</h3>
@@ -553,7 +554,7 @@ function themeHtml(){const st=D.user&&D.me&&!isT();return `<div class="thp" role
  <div class="mut small">Режим</div><div class="thm">${TMODES.map(([k,n])=>`<button type="button" class="chip ${TH.m===k?'on':''}" data-thm="${k}" aria-pressed="${TH.m===k}">${n}</button>`).join('')}</div>
  ${NATIVE()?`<div class="mut small">Ежедневное напоминание</div><div class="thm"><input type="time" id="rmd-t" value="${RMD()||'18:00'}" style="width:auto"><button type="button" class="chip ${RMD()?'on':''}" data-rmd="on">${RMD()?'Включено':'Включить'}</button>${RMD()?'<button type="button" class="chip" data-rmd="off">Выключить</button>':''}</div>`:''}
  <button type="button" class="btn" data-thx style="width:100%">Готово</button>
- <p class="small" style="text-align:center;margin:14px 0 0"><a href="privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a></p>
+ <p class="small" style="text-align:center;margin:14px 0 0"><a href="https://ramis08080-collab.github.io/arabic-class/privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a></p>
  ${st?(SET_DEL?`<div style="margin-top:14px;padding:12px;border:1px solid var(--bad);border-radius:12px"><b style="color:var(--bad)">Удалить аккаунт навсегда?</b><p class="small" style="margin:6px 0 10px">Будут удалены ваш прогресс, выученные слова, ответы, результаты экзаменов и фотографии домашних заданий. Восстановить их будет нельзя.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-del="yes" style="background:var(--bad);color:light-dark(#fff,#121026)">Да, удалить</button><button type="button" class="btn alt sm" data-del="no">Отмена</button></div></div>`
   :`<p style="text-align:center;margin:8px 0 0"><button type="button" class="btn del sm" data-del="ask">Удалить аккаунт</button></p>`):''}
 </div>`}
@@ -1424,7 +1425,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  else if(a==='check'){const q=Q.list[Q.at];answer(Q.built.map(ti=>q.tiles[ti]).join(' ')===q.t.join(' '))}
  else if(a==='next')await qNext();
  else if(a==='close'){if(WH){WH.files.forEach(f=>URL.revokeObjectURL(f.url));WH=null}$('ov').classList.remove('show');$('ov').innerHTML='';Q=null;F=null;DS=null;E=null;if(ETM){clearInterval(ETM);ETM=null}if(DREC){try{DREC.stop()}catch(e){}}try{speechSynthesis.cancel()}catch(e){}render();if(D.group&&!isT()){D.board={[U.board]:D.board?.[U.board]};await loadBoard(U.board);render()}}
- else if(a==='copy'){const txt=`Ассаляму алейкум! Приложение для уроков арабского: ${location.origin+location.pathname}\nЗарегистрируйтесь и введите код группы: ${d.v}`;try{await navigator.clipboard.writeText(txt);toast('Приглашение скопировано')}catch(e){toast('Код: '+d.v)}}
+ else if(a==='copy'){const txt=`Ассаляму алейкум! Приложение для уроков арабского: ${SITE_URL()}\nЗарегистрируйтесь и введите код группы: ${d.v}`;try{await navigator.clipboard.writeText(txt);toast('Приглашение скопировано')}catch(e){toast('Код: '+d.v)}}
  else if(a==='asgopen'){U.openAsg=d.id;render();window.scrollTo(0,0)}
  else if(a==='asgback'){U.openAsg=null;render()}
  else if(a==='asgdel'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Точно удалить? Результаты учеников тоже удалятся';return}
@@ -1470,9 +1471,9 @@ document.addEventListener('change',async e=>{const t=e.target;try{
 document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault();const btn=f.querySelector('button:not([type=button])');if(btn)btn.disabled=true;
  try{
  if(f.id==='f-auth'){U.authErr='';const email=$('a-email').value.trim();
-  if(U.auth==='forgot'){const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;U.auth='login';U.authErr='';toast('Ссылка отправлена. Проверьте почту');render();return}
+  if(U.auth==='forgot'){const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:SITE_URL()});if(r.error)throw r.error;U.auth='login';U.authErr='';toast('Ссылка отправлена. Проверьте почту');render();return}
   const pass=$('a-pass').value;
-  if(U.auth==='reg'){const name=$('a-name').value.trim();const r=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name,lang:L||'ru'},emailRedirectTo:location.origin+location.pathname}});if(r.error)throw r.error;
+  if(U.auth==='reg'){const name=$('a-name').value.trim();const r=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name,lang:L||'ru'},emailRedirectTo:SITE_URL()}});if(r.error)throw r.error;
    if(!r.data.session){U.auth='login';toast('Мы отправили письмо для подтверждения почты');render()}return}
   const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error;return}
  if(f.id==='f-newpass'){const r=await sb.auth.updateUser({password:$('np').value});if(r.error)throw r.error;U.recovery=false;toast('Пароль изменён');boot();return}

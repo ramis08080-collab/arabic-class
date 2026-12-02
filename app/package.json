@@ -1,0 +1,24 @@
+{
+  "name": "klass-arabskogo-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Класс арабского — приложения для iOS и Android (Capacitor)",
+  "scripts": {
+    "sync": "cap sync",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#2f2a9e' --iconBackgroundColorDark '#231e78' --splashBackgroundColor '#2f2a9e' --splashBackgroundColorDark '#121026'",
+    "ios": "cap open ios",
+    "android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@supabase/supabase-js": "^2.45.4"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.0.0"
+  }
+}
