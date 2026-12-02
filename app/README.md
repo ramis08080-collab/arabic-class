@@ -32,12 +32,15 @@ npx cap sync            # переносит www и настройки в про
 
 1. `npx cap open ios`: откроется Xcode.
 2. Слева выбрать **App** → вкладка **Signing & Capabilities** → **Team**: ваша команда разработчика (та же, что у «Даруль Маариф»). Bundle Identifier уже стоит `ru.darulmaarif.arabic`.
+   Там же нажать **+ Capability** → **Sign in with Apple** (без этого кнопка «Вход с Apple» выдаст ошибку). Identifier `ru.darulmaarif.arabic` с Sign In with Apple уже создан в Apple Developer (команда CD2FLMHZ7M).
 3. Для проверки подключить iPhone и нажать ▶︎.
 4. Для публикации: в App Store Connect → **Мои приложения** → **+** → **Новое приложение**: платформа iOS, название «Класс арабского», язык русский, Bundle ID `ru.darulmaarif.arabic` (если его нет в списке, сначала создать его на developer.apple.com → Identifiers).
 5. В Xcode: вверху выбрать устройство **Any iOS Device (arm64)** → меню **Product → Archive** → **Distribute App** → **App Store Connect** → **Upload**.
 6. Номер версии: Xcode → App → **General** → Version (`1.0`) и Build (`1`). Для каждой новой загрузки Build увеличивать на 1.
 
 ## 4. Android (Google Play)
+
+**Вход через Google в Android** включится после первой сборки: в Android Studio откройте справа **Gradle → app → Tasks → android → signingReport** (или в терминале `./gradlew signingReport` в папке `android`) и пришлите строку **SHA1** для debug и для ключа загрузки — по ним создаётся Android-клиент Google.
 
 1. `npx cap open android`: откроется Android Studio, дождаться окончания Gradle Sync.
 2. Для проверки: подключить телефон (режим разработчика, отладка по USB) и нажать ▶︎.
