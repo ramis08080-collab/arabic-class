@@ -697,6 +697,15 @@ async function initPush(){const PN=window.Capacitor?.Plugins?.PushNotifications;
   let st=await PN.checkPermissions();if(st.receive==='prompt'||st.receive==='prompt-with-rationale')st=await PN.requestPermissions();
   if(st.receive==='granted')await PN.register()}catch(e){console.warn('push',e)}}
 async function dropPush(){let tk='';try{tk=localStorage.getItem('push_token')||''}catch(x){}if(tk){try{await sb.rpc('unregister_push_token',{p_token:tk})}catch(x){}try{localStorage.removeItem('push_token')}catch(x){}}}
+const withTimeout=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,ms))]);
+async function doLogout(){
+ try{navigator.serviceWorker?.controller?.postMessage('clear-api')}catch(x){}
+ await withTimeout(dropPush(),2500);
+ await withTimeout(sb.auth.signOut({scope:'local'}),2500);
+ // если библиотека зависла (например, на обновлении токена после сна телефона) — выходим вручную
+ try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')&&k.includes('auth-token')).forEach(k=>localStorage.removeItem(k))}catch(x){}
+ D.user=null;D.me=null;D.group=null;U.tab='home';U.recovery=false;render();
+ setTimeout(()=>location.reload(),50)}
 async function loadMe(){const {data,error}=await sb.from('profiles').select('*').eq('id',D.user.id).single();if(error)throw error;D.me=data;syncTheme();await applyOauthName()}
 async function loadStudent(){
  const m=await sb.from('group_members').select('group_id').eq('student_id',D.user.id);if(m.error)throw m.error;
@@ -1516,7 +1525,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.act==='lang_pick'){if(d.l==='uz*'){const u=enabledLangs().filter(c=>c.startsWith('uz'));if(u.length>1){U.pickUz=true;render();return}d.l=u[0]}U.pickUz=false;U.picked=true;setL(d.l);if(TR_L!=='ru'&&TR_L!==d.l&&d.l!=='ru'){location.reload();return}render();return}
  if(d.act==='lang_back'){U.pickUz=false;render();return}
  if(d.act==='lang_reset'){L=null;try{localStorage.removeItem('lang')}catch(e){}U.pickUz=false;render();return}
- if(t.id==='logout'){navigator.serviceWorker?.controller?.postMessage('clear-api');try{await dropPush()}catch(x){}await sb.auth.signOut();return}
+ if(t.id==='logout'){t.disabled=true;await doLogout();return}
  if(d.tab){if(d.tab==='lessons')U.book=null;U.tab=d.tab;U.lessonOpen=false;U.part=null;U.openAsg=null;U.openEx=null;render();window.scrollTo(0,0);return}
  if(t.id==='fc'){F.fl=!F.fl;$('fc').classList.toggle('fl',F.fl);return}
  if(d.dir){F.dir=d.dir;F.fl=false;drawF();return}
