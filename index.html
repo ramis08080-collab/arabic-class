@@ -549,7 +549,7 @@ const TH=(()=>{let t='indigo',m='auto';try{t=localStorage.getItem('theme')||t;m=
 const isDark=()=>TH.m==='dark'||(TH.m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
 function applyTheme(t,m){TH.t=t;TH.m=m;const e=document.documentElement;if(t==='indigo')delete e.dataset.theme;else e.dataset.theme=t;if(m==='auto')delete e.dataset.mode;else e.dataset.mode=m;
  try{localStorage.setItem('theme',t);localStorage.setItem('theme_mode',m)}catch(x){}
- const th=THEMES.find(x=>x[0]===t),mt=document.querySelector('meta[name=theme-color]');if(th&&mt)mt.content=isDark()?th[5]:th[4]}
+ const mt=document.querySelector('meta[name=theme-color]');if(mt&&document.body){mt.content=getComputedStyle(document.body).backgroundColor}}
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>applyTheme(TH.t,TH.m));
 async function saveTheme(){if(!(D.user&&D.me))return;const r=await sb.rpc('set_theme',{p_theme:TH.t,p_mode:TH.m});if(!r.error){D.me.theme=TH.t;D.me.theme_mode=TH.m}}
 function syncTheme(){const me=D.me;if(!me)return;
