@@ -1,0 +1,98 @@
+{
+  "project_info": {
+    "project_number": "924207830770",
+    "project_id": "darul-maarif-b65df",
+    "storage_bucket": "darul-maarif-b65df.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:924207830770:android:21b445e62ecf89d278626b",
+        "android_client_info": {
+          "package_name": "com.darulmaarif.darul_maarif"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "924207830770-1b7uhq1qckqt0hvu2q92plpupn7t44vc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.darulmaarif.darul_maarif",
+            "certificate_hash": "833ca89f24bf3329f8e85841625cb07cc897b99a"
+          }
+        },
+        {
+          "client_id": "924207830770-v5a1dnvqbl0v03druhsdo5aheln5te23.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.darulmaarif.darul_maarif",
+            "certificate_hash": "9ec0adeedf9590b9af55f0a2f301a3ccdea4025b"
+          }
+        },
+        {
+          "client_id": "924207830770-0ev6s84bpbst26vht72fe98p2q33ou01.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDIIN_7Iomxk_-jEOmj7OzAAAVrEHhtsdM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "924207830770-0ev6s84bpbst26vht72fe98p2q33ou01.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "924207830770-1s3e7sslnifd5gmspk6mv8n6v1q6lig7.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.darulmaarif.darulMaarif"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:924207830770:android:aa75762f60a468e778626b",
+        "android_client_info": {
+          "package_name": "ru.darulmaarif.arabic"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "924207830770-0ev6s84bpbst26vht72fe98p2q33ou01.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDIIN_7Iomxk_-jEOmj7OzAAAVrEHhtsdM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "924207830770-0ev6s84bpbst26vht72fe98p2q33ou01.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "924207830770-1s3e7sslnifd5gmspk6mv8n6v1q6lig7.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.darulmaarif.darulMaarif"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
