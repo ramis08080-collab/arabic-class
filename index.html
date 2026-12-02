@@ -195,7 +195,7 @@ audio{width:100%;margin:6px 0}
 .tag.gold{background:#ffe08a;color:#4a3300}
 .lstat{padding:0 16px 10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
 </style></head><body>
-<header><div class="bar"><div class="logo"><b class="ar">الْعَرَبِيَّةُ بَيْنَ يَدَيْكَ</b><span>Класс арабского</span></div><span class="who-me" id="me"></span><button type="button" class="chip" id="thbtn" aria-label="Тема оформления" title="Тема оформления" style="min-height:36px;padding:5px 10px">🎨</button><select id="langsel" hidden aria-label="Язык" style="width:auto;max-width:170px;margin-right:6px"></select><button class="btn alt sm" id="logout" hidden>Выйти</button></div><nav id="nav"></nav></header>
+<header><div class="bar"><div class="logo"><b class="ar">الْعَرَبِيَّةُ بَيْنَ يَدَيْكَ</b><span>Класс арабского</span></div><span class="who-me" id="me"></span><button type="button" class="chip" id="thbtn" aria-label="Настройки" title="Настройки" style="min-height:36px;padding:3px 10px;font-size:20px;line-height:1">⚙︎</button><select id="langsel" hidden aria-label="Язык" style="width:auto;max-width:170px;margin-right:6px"></select><button class="btn alt sm" id="logout" hidden>Выйти</button></div><nav id="nav"></nav></header>
 <main id="app"><div class="loading">Загрузка…</div></main>
 <div class="ov" id="ov"></div>
 <div class="toast" id="toast"></div>
@@ -459,6 +459,9 @@ I18N_RX.tg=[["^Письменная работа · до (.+)$","","Кори х�
 Object.assign(I18N.uz,{"Тема оформления": "Bezak mavzusi", "Цвет": "Rang", "Режим": "Rejim", "Готово": "Tayyor", "Индиго": "Indigo", "Изумруд": "Zumrad", "Песок": "Qum", "Синева": "Dengiz", "Гранат": "Anor", "Ночь и золото": "Tun va oltin", "Как в системе": "Tizimdagidek", "Светлая": "Yorugʻ", "Тёмная": "Qorongʻi"});
 Object.assign(I18N.tt,{"Тема оформления": "Бизәлеш темасы", "Цвет": "Төс", "Режим": "Режим", "Готово": "Әзер", "Индиго": "Индиго", "Изумруд": "Зөбәрҗәт", "Песок": "Ком", "Синева": "Диңгез", "Гранат": "Гранат", "Ночь и золото": "Төн һәм алтын", "Как в системе": "Системадагыча", "Светлая": "Якты", "Тёмная": "Караңгы"});
 Object.assign(I18N.tg,{"Тема оформления": "Мавзӯи ороиш", "Цвет": "Ранг", "Режим": "Реҷа", "Готово": "Тайёр", "Индиго": "Индиго", "Изумруд": "Зумуррад", "Песок": "Рег", "Синева": "Баҳр", "Гранат": "Анор", "Ночь и золото": "Шаб ва тилло", "Как в системе": "Мисли система", "Светлая": "Равшан", "Тёмная": "Торик"});
+Object.assign(I18N.uz,{"Настройки": "Sozlamalar", "Ежедневное напоминание": "Kundalik eslatma", "Включить": "Yoqish", "Включено": "Yoqilgan", "Выключить": "Oʻchirish", "Политика конфиденциальности": "Maxfiylik siyosati", "Удалить аккаунт": "Hisobni oʻchirish", "Удалить аккаунт навсегда?": "Hisob butunlay oʻchirilsinmi?", "Будут удалены ваш прогресс, выученные слова, ответы, результаты экзаменов и фотографии домашних заданий. Восстановить их будет нельзя.": "Natijalaringiz, oʻrganilgan soʻzlar, javoblar, imtihon natijalari va uy vazifasi rasmlari oʻchiriladi. Ularni tiklab boʻlmaydi.", "Да, удалить": "Ha, oʻchirish", "Отмена": "Bekor qilish", "Аккаунт удалён": "Hisob oʻchirildi", "Не удалось удалить аккаунт. Попробуйте позже.": "Hisobni oʻchirib boʻlmadi. Keyinroq urinib koʻring.", "Пора выполнить дневную норму слов": "Kunlik soʻzlar normasini bajarish vaqti keldi", "Разрешите уведомления в настройках телефона": "Telefon sozlamalarida bildirishnomalarga ruxsat bering", "Не удалось сохранить напоминание": "Eslatmani saqlab boʻlmadi", "Напоминание включено": "Eslatma yoqildi"});
+Object.assign(I18N.tt,{"Настройки": "Көйләүләр", "Ежедневное напоминание": "Көндәлек искәртү", "Включить": "Кабызу", "Включено": "Кабызылган", "Выключить": "Сүндерү", "Политика конфиденциальности": "Шәхси мәгълүматлар сәясәте", "Удалить аккаунт": "Аккаунтны бетерү", "Удалить аккаунт навсегда?": "Аккаунт бөтенләйгә бетерелсенме?", "Будут удалены ваш прогресс, выученные слова, ответы, результаты экзаменов и фотографии домашних заданий. Восстановить их будет нельзя.": "Сезнең уңышларыгыз, өйрәнгән сүзләр, җаваплар, имтихан нәтиҗәләре һәм өй эше фотолары бетереләчәк. Аларны кире кайтарып булмаячак.", "Да, удалить": "Әйе, бетерергә", "Отмена": "Кире кагу", "Аккаунт удалён": "Аккаунт бетерелде", "Не удалось удалить аккаунт. Попробуйте позже.": "Аккаунтны бетереп булмады. Соңрак тырышып карагыз.", "Пора выполнить дневную норму слов": "Көнлек сүзләр нормасын үтәү вакыты җитте", "Разрешите уведомления в настройках телефона": "Телефон көйләүләрендә хәбәрнамәләргә рөхсәт бирегез", "Не удалось сохранить напоминание": "Искәртүне саклап булмады", "Напоминание включено": "Искәртү кабызылды"});
+Object.assign(I18N.tg,{"Настройки": "Танзимот", "Ежедневное напоминание": "Ёдраси ҳаррӯза", "Включить": "Фаъол кардан", "Включено": "Фаъол", "Выключить": "Хомӯш кардан", "Политика конфиденциальности": "Сиёсати махфият", "Удалить аккаунт": "Нест кардани ҳисоб", "Удалить аккаунт навсегда?": "Ҳисоб тамоман нест карда шавад?", "Будут удалены ваш прогресс, выученные слова, ответы, результаты экзаменов и фотографии домашних заданий. Восстановить их будет нельзя.": "Пешрафти шумо, калимаҳои омӯхташуда, ҷавобҳо, натиҷаҳои имтиҳон ва аксҳои вазифаи хонагӣ нест карда мешаванд. Барқарор кардани онҳо имконнопазир аст.", "Да, удалить": "Ҳа, нест кунед", "Отмена": "Бекор кардан", "Аккаунт удалён": "Ҳисоб нест карда шуд", "Не удалось удалить аккаунт. Попробуйте позже.": "Ҳисобро нест кардан муяссар нашуд. Баъдтар кӯшиш кунед.", "Пора выполнить дневную норму слов": "Вақти иҷрои меъёри рӯзонаи калимаҳо расид", "Разрешите уведомления в настройках телефона": "Дар танзимоти телефон огоҳиномаҳоро иҷозат диҳед", "Не удалось сохранить напоминание": "Ёдрасиро нигоҳ доштан муяссар нашуд", "Напоминание включено": "Ёдраси фаъол шуд"});
 function trS(s){const l=UL();if(l==='ru'||s==null)return s;s=String(s);if(!/[А-Яа-яЁё]/.test(s)&&!I18N[BL()]?.[s.trim()])return s;
  const d=I18N[BL()];if(!d)return s;const cv=l==='uz-Cyrl'?cyr:(x=>x);
  const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(d[core]!=null)return m[1]+cv(d[core])+m[3];
@@ -536,16 +539,36 @@ async function saveTheme(){if(!(D.user&&D.me))return;const r=await sb.rpc('set_t
 function syncTheme(){const me=D.me;if(!me)return;
  if(me.theme){if(me.theme!==TH.t||(me.theme_mode||'auto')!==TH.m)applyTheme(me.theme,me.theme_mode||'auto')}
  else if(TH.t!=='indigo'||TH.m!=='auto')saveTheme()}
-function themeHtml(){return `<div class="thp" role="dialog" aria-modal="true" aria-label="Тема оформления"><h3 style="margin:0 0 6px">Тема оформления</h3>
+const NATIVE=()=>!!window.Capacitor?.isNativePlatform?.();
+const LNOT=()=>window.Capacitor?.Plugins?.LocalNotifications;
+const RMD=()=>{try{return localStorage.getItem('remind')||''}catch(e){return ''}};
+async function setRemind(v){const n=LNOT();if(!n)return;try{
+ await n.cancel({notifications:[{id:1}]}).catch(()=>{});
+ if(v){const p=await n.requestPermissions();if(p.display!=='granted'){toast(t('Разрешите уведомления в настройках телефона'));v=''}
+  else{const [h,m]=v.split(':').map(Number);await n.schedule({notifications:[{id:1,title:t('Класс арабского'),body:t('Пора выполнить дневную норму слов'),schedule:{on:{hour:h,minute:m},allowWhileIdle:true}}]})}}
+ localStorage.setItem('remind',v)}catch(e){toast(t('Не удалось сохранить напоминание'))}}
+let SET_DEL=0;
+function themeHtml(){const st=D.user&&D.me&&!isT();return `<div class="thp" role="dialog" aria-modal="true" aria-label="Настройки"><h3 style="margin:0 0 6px">Настройки</h3>
  <div class="mut small">Цвет</div><div class="thg">${THEMES.map(([k,n,a,s2])=>`<button type="button" data-th="${k}" class="${TH.t===k?'on':''}" aria-pressed="${TH.t===k}"><i style="background:linear-gradient(135deg,${a} 0 60%,${s2} 60% 100%)"></i><span>${n}</span></button>`).join('')}</div>
  <div class="mut small">Режим</div><div class="thm">${TMODES.map(([k,n])=>`<button type="button" class="chip ${TH.m===k?'on':''}" data-thm="${k}" aria-pressed="${TH.m===k}">${n}</button>`).join('')}</div>
- <button type="button" class="btn" data-thx style="width:100%">Готово</button></div>`}
+ ${NATIVE()?`<div class="mut small">Ежедневное напоминание</div><div class="thm"><input type="time" id="rmd-t" value="${RMD()||'18:00'}" style="width:auto"><button type="button" class="chip ${RMD()?'on':''}" data-rmd="on">${RMD()?'Включено':'Включить'}</button>${RMD()?'<button type="button" class="chip" data-rmd="off">Выключить</button>':''}</div>`:''}
+ <button type="button" class="btn" data-thx style="width:100%">Готово</button>
+ <p class="small" style="text-align:center;margin:14px 0 0"><a href="privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a></p>
+ ${st?(SET_DEL?`<div style="margin-top:14px;padding:12px;border:1px solid var(--bad);border-radius:12px"><b style="color:var(--bad)">Удалить аккаунт навсегда?</b><p class="small" style="margin:6px 0 10px">Будут удалены ваш прогресс, выученные слова, ответы, результаты экзаменов и фотографии домашних заданий. Восстановить их будет нельзя.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-del="yes" style="background:var(--bad);color:light-dark(#fff,#121026)">Да, удалить</button><button type="button" class="btn alt sm" data-del="no">Отмена</button></div></div>`
+  :`<p style="text-align:center;margin:8px 0 0"><button type="button" class="btn del sm" data-del="ask">Удалить аккаунт</button></p>`):''}
+</div>`}
+async function delAccount(b){b.disabled=true;try{const r=await sb.functions.invoke('delete-account',{method:'POST'});
+ if(r.error){let m='';try{m=(await r.error.context.json()).error}catch(e){}throw new Error(m||'Не удалось удалить аккаунт. Попробуйте позже.')}
+ navigator.serviceWorker?.controller?.postMessage('clear-api');await setRemind('');SET_DEL=0;closeTheme();await sb.auth.signOut().catch(()=>{});toast(t('Аккаунт удалён'))}
+ catch(e){b.disabled=false;toast(trS(e.message))}}
 function openTheme(){let ov=document.querySelector('.thov');if(!ov){ov=document.createElement('div');ov.className='thov';document.body.appendChild(ov)}ov.innerHTML=themeHtml()}
-function closeTheme(){document.querySelector('.thov')?.remove();$('thbtn')?.focus()}
+function closeTheme(){SET_DEL=0;document.querySelector('.thov')?.remove();$('thbtn')?.focus()}
 document.addEventListener('click',e=>{const el=e.target;
  if(el.closest('#thbtn')){openTheme();return}
  const ov=el.closest('.thov');if(!ov)return;
  const b=el.closest('[data-th],[data-thm]');if(b){const k=b.dataset.th,m=b.dataset.thm;applyTheme(k||TH.t,m||TH.m);ov.innerHTML=themeHtml();saveTheme();return}
+ const dl=el.closest('[data-del]');if(dl){const v=dl.dataset.del;if(v==='yes'){delAccount(dl);return}SET_DEL=v==='ask'?1:0;ov.innerHTML=themeHtml();return}
+ const rm=el.closest('[data-rmd]');if(rm){const v=rm.dataset.rmd==='on'?($('rmd-t')?.value||'18:00'):'';setRemind(v).then(()=>{ov.innerHTML=themeHtml();if(v&&RMD())toast(t('Напоминание включено'))});return}
  if(el===ov||el.closest('[data-thx]'))closeTheme()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.thov'))closeTheme()});
 applyTheme(TH.t,TH.m);
