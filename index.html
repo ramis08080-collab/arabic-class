@@ -610,7 +610,7 @@ function oauthBlock(){const a=oauthOn('apple'),g=oauthOn('google');if(!a&&!g)ret
 const sha256hex=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 let SL_INIT=null;
 async function socialLogin(){const SL=window.Capacitor?.Plugins?.SocialLogin;if(!SL)throw new Error('Вход недоступен в этой версии приложения');
- if(!SL_INIT)SL_INIT=SL.initialize({apple:{},google:{webClientId:OAUTH.google.web,iOSClientId:OAUTH.google.ios||undefined,mode:'online'}}).catch(e=>{SL_INIT=null;throw e});
+ if(!SL_INIT)SL_INIT=SL.initialize(Object.assign({google:{webClientId:OAUTH.google.web,iOSClientId:OAUTH.google.ios||undefined,mode:'online'}},PLAT()==='ios'?{apple:{}}:{})).catch(e=>{SL_INIT=null;throw e});
  await SL_INIT;return SL}
 async function oauthLogin(p,btn){btn&&(btn.disabled=true);U.authErr='';
  try{
