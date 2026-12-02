@@ -5,7 +5,7 @@
   "description": "Класс арабского — приложения для iOS и Android (Capacitor)",
   "scripts": {
     "sync": "cap sync",
-    "assets": "capacitor-assets generate --iconBackgroundColor '#2f2a9e' --iconBackgroundColorDark '#231e78' --splashBackgroundColor '#2f2a9e' --splashBackgroundColorDark '#121026'",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#000a98' --iconBackgroundColorDark '#000a98' --splashBackgroundColor '#000a98' --splashBackgroundColorDark '#000a98'",
     "ios": "cap open ios",
     "android": "cap open android"
   },

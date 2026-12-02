@@ -2,14 +2,14 @@
   "appId": "ru.darulmaarif.arabic",
   "appName": "Класс арабского",
   "webDir": "www",
-  "backgroundColor": "#2f2a9e",
+  "backgroundColor": "#000a98",
   "ios": {
     "contentInset": "never"
   },
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 600,
-      "backgroundColor": "#2f2a9e",
+      "backgroundColor": "#000a98",
       "showSpinner": false
     },
     "LocalNotifications": {
