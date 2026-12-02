@@ -2,6 +2,8 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Байна ядайк — класс арабского</title>
 <meta name="theme-color" content="#2f2a9e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Класс арабского"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>(function(){try{var t=localStorage.getItem('theme'),m=localStorage.getItem('theme_mode'),e=document.documentElement;if(t&&t!=='indigo')e.dataset.theme=t;if(m==='light'||m==='dark')e.dataset.mode=m}catch(x){}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -547,6 +549,7 @@ document.addEventListener('click',e=>{const el=e.target;
  if(el===ov||el.closest('[data-thx]'))closeTheme()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.thov'))closeTheme()});
 applyTheme(TH.t,TH.m);
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.Capacitor)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 async function loadMe(){const {data,error}=await sb.from('profiles').select('*').eq('id',D.user.id).single();if(error)throw error;D.me=data;syncTheme()}
 async function loadStudent(){
  const m=await sb.from('group_members').select('group_id').eq('student_id',D.user.id);if(m.error)throw m.error;
@@ -1360,7 +1363,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.act==='lang_pick'){if(d.l==='uz*'){const u=enabledLangs().filter(c=>c.startsWith('uz'));if(u.length>1){U.pickUz=true;render();return}d.l=u[0]}U.pickUz=false;U.picked=true;setL(d.l);if(TR_L!=='ru'&&TR_L!==d.l&&d.l!=='ru'){location.reload();return}render();return}
  if(d.act==='lang_back'){U.pickUz=false;render();return}
  if(d.act==='lang_reset'){L=null;try{localStorage.removeItem('lang')}catch(e){}U.pickUz=false;render();return}
- if(t.id==='logout'){await sb.auth.signOut();return}
+ if(t.id==='logout'){navigator.serviceWorker?.controller?.postMessage('clear-api');await sb.auth.signOut();return}
  if(d.tab){if(d.tab==='lessons')U.book=null;U.tab=d.tab;U.lessonOpen=false;U.part=null;U.openAsg=null;U.openEx=null;render();window.scrollTo(0,0);return}
  if(t.id==='fc'){F.fl=!F.fl;$('fc').classList.toggle('fl',F.fl);return}
  if(d.dir){F.dir=d.dir;F.fl=false;drawF();return}
