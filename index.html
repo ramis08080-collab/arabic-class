@@ -202,6 +202,10 @@ audio{width:100%;margin:6px 0}
 <script>
 {
 /* ===== настройки ===== */
+// ссылка из письма «Забыли пароль?»: запомнить до того, как Supabase очистит адрес
+const URL_AUTH=new URLSearchParams((location.hash||'').replace(/^#/,''));
+const RECOVERY_LINK=URL_AUTH.get('type')==='recovery';
+const LINK_ERR=URL_AUTH.get('error_code')==='otp_expired'?'Ссылка устарела или уже была использована. Запросите новую через «Забыли пароль?».':(URL_AUTH.get('error_description')||'').replace(/\+/g,' ');
 const SB_URL='https://jfhvgogebtllvlokzydr.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpmaHZnb2dlYnRsbHZsb2t6eWRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTU0ODksImV4cCI6MjExMTA5MTQ4OX0.Ekz5aSidZcHQa1e8OgPpaQ8pm_KxVRdBPcVz3_LBPXA';
 const sb=supabase.createClient(SB_URL,SB_KEY);
@@ -223,7 +227,7 @@ const TYPES={mix:'Смешанный тест',ar2ru:'Арабский → ру�
 
 /* ===== состояние ===== */
 const D={user:null,me:null,chapters:[],words:[],lines:[],group:null,groups:[],members:[],asg:[],subs:[],wsubs:[],prog:new Map(),gprog:[]};
-const U={board:'week',tab:'home',auth:'login',ch:null,har:true,ru:true,rate:.85,filter:'all',q:'',openAsg:null,matCh:null,authErr:'',recovery:false};
+const U={board:'week',tab:'home',auth:'login',ch:null,har:true,ru:true,rate:.85,filter:'all',q:'',openAsg:null,matCh:null,authErr:LINK_ERR,recovery:RECOVERY_LINK};
 const A=s=>U.har?esc(s):esc(strip(s));
 /* ===== языки (интерфейс учителя всегда русский) ===== */
 const LNAME={'ru':'Русский','uz':'Oʻzbekcha (lotin)','uz-Cyrl':'Ўзбекча (кирилл)','tt':'Татарча','tg':'Тоҷикӣ'};
@@ -679,7 +683,8 @@ const AUTHERR={'Invalid login credentials':'Неверная почта или �
 /* ===== экраны ===== */
 const NAV={st:[['home','Главная'],['lessons','Уроки'],['words','Слова'],['hw','Задания']],te:[['group','Группа'],['asg','Задания'],['mat','Материал'],['stats','Статистика'],['exam','Экзамен'],['lessons','Уроки']]};
 function nav(){$('nav').innerHTML=NAV[isT()?'te':'st'].map(([k,t])=>`<button data-tab="${k}" class="${U.tab===k?'on':''}">${t}</button>`).join('')}
-function render(){langSel();if(!D.user){$('app').innerHTML=(!L&&enabledLangs().length>1)?pickView():authView();return}
+function render(){langSel();if(U.recovery&&D.user){$('app').innerHTML=authView();return}
+ if(!D.user){$('app').innerHTML=(!L&&enabledLangs().length>1)?pickView():authView();return}
  if(!D.me){$('app').innerHTML='<div class="loading">Загрузка…</div>';return}
  if(needName()){$('nav').innerHTML='';$('app').innerHTML=nameView();return}
  if(!isT()&&!D.group){$('nav').innerHTML='';$('app').innerHTML=V.join();return}
