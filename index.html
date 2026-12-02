@@ -619,7 +619,7 @@ async function oauthLogin(p,btn){btn&&(btn.disabled=true);U.authErr='';
   if(p==='apple'){const raw=crypto.randomUUID()+crypto.randomUUID();const res=await SL.login({provider:'apple',options:{scopes:['name','email'],nonce:await sha256hex(raw)}});
    const R=res.result||{},nm=[R.profile?.givenName,R.profile?.familyName].filter(Boolean).join(' ').trim();if(nm)try{localStorage.setItem('oauth_name',nm)}catch(x){}
    if(!R.idToken)throw new Error('Apple не вернул данные входа');const r=await sb.auth.signInWithIdToken({provider:'apple',token:R.idToken,nonce:raw});if(r.error)throw r.error}
-  else{const res=await SL.login({provider:'google',options:{scopes:['email','profile']}});const R=res.result||{};
+  else{const res=await SL.login({provider:'google',options:{}});const R=res.result||{};
    if(!R.idToken)throw new Error('Google не вернул данные входа');const r=await sb.auth.signInWithIdToken({provider:'google',token:R.idToken});if(r.error)throw r.error}
  }catch(e){const m=String(e?.message||e);if(!/cancel|отмен|1001|12501/i.test(m)){U.authErr=trS(m);render()}}
  finally{btn&&(btn.disabled=false)}}
