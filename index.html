@@ -598,7 +598,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.Capacitor
 
 /* ===== вход через Apple и Google ===== */
 // Ключи заполняются после настройки в Google Cloud и Apple Developer; пока пусто — кнопки скрыты.
-const OAUTH={google:{web:'924207830770-0ev6s84bpbst26vht72fe98p2q33ou01.apps.googleusercontent.com',ios:'924207830770-7uh812ano3ptmd4pn6cddc89feivgpi8.apps.googleusercontent.com'},apple:{web:false,ios:true},androidReady:false};// androidReady: включить после создания Android-клиента с SHA-1 ключа подписи
+const OAUTH={google:{web:'924207830770-0ev6s84bpbst26vht72fe98p2q33ou01.apps.googleusercontent.com',ios:'924207830770-7uh812ano3ptmd4pn6cddc89feivgpi8.apps.googleusercontent.com'},apple:{web:false,ios:true},androidReady:true};// androidReady: включить после создания Android-клиента с SHA-1 ключа подписи
 const PLAT=()=>window.Capacitor?.getPlatform?.()||'web';
 const oauthOn=p=>{const pl=PLAT();if(p==='google')return pl==='web'?!!OAUTH.google.web:pl==='ios'?!!(OAUTH.google.web&&OAUTH.google.ios):(!!OAUTH.google.web&&OAUTH.androidReady);
  if(p==='apple')return pl==='ios'?OAUTH.apple.ios:pl==='web'?OAUTH.apple.web:false;return false};
