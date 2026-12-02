@@ -38,6 +38,9 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .logo{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px;margin-inline-end:auto}
 .logo b{font-family:Amiri,serif;font-size:22px;color:var(--ind);font-weight:700;line-height:1}
 .who-me{font-size:14px;color:var(--mut);font-weight:600}
+#bellbtn{position:relative}.bellcnt{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--bad);color:light-dark(#fff,#121026);font-size:12px;font-weight:800;line-height:20px;text-align:center}
+.msg{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:var(--bg)}.msg.new{border-color:var(--ind);background:var(--card)}.msg h4{margin:0 0 4px;font-size:16px}.msg .body{white-space:pre-wrap;font-size:15px;line-height:1.5;margin:6px 0 0}
+.msgs{max-height:min(60vh,520px);overflow:auto;margin:8px 0 14px}
 nav{max-width:1000px;margin:auto;display:flex;gap:4px;padding:0 12px;flex-wrap:wrap}
 nav button{border:0;background:none;padding:12px 14px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;min-height:44px}
 nav button.on{color:var(--ind);border-color:var(--ind)}
@@ -195,7 +198,7 @@ audio{width:100%;margin:6px 0}
 .tag.gold{background:#ffe08a;color:#4a3300}
 .lstat{padding:0 16px 10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
 </style></head><body>
-<header><div class="bar"><div class="logo"><b class="ar">الْعَرَبِيَّةُ بَيْنَ يَدَيْكَ</b><span>Класс арабского</span></div><span class="who-me" id="me"></span><button type="button" class="chip" id="thbtn" aria-label="Настройки" title="Настройки" style="min-height:36px;padding:3px 10px;font-size:20px;line-height:1">⚙︎</button><select id="langsel" hidden aria-label="Язык" style="width:auto;max-width:170px;margin-right:6px"></select><button class="btn alt sm" id="logout" hidden>Выйти</button></div><nav id="nav"></nav></header>
+<header><div class="bar"><div class="logo"><b class="ar">الْعَرَبِيَّةُ بَيْنَ يَدَيْكَ</b><span>Класс арабского</span></div><span class="who-me" id="me"></span><button type="button" class="chip" id="bellbtn" aria-label="Сообщения" title="Сообщения" hidden style="min-height:36px;padding:3px 10px;font-size:18px;line-height:1">🔔<span class="bellcnt" id="bellcnt" hidden></span></button><button type="button" class="chip" id="thbtn" aria-label="Настройки" title="Настройки" style="min-height:36px;padding:3px 10px;font-size:20px;line-height:1">⚙︎</button><select id="langsel" hidden aria-label="Язык" style="width:auto;max-width:170px;margin-right:6px"></select><button class="btn alt sm" id="logout" hidden>Выйти</button></div><nav id="nav"></nav></header>
 <main id="app"><div class="loading">Загрузка…</div></main>
 <div class="ov" id="ov"></div>
 <div class="toast" id="toast"></div>
@@ -472,6 +475,9 @@ Object.assign(I18N.tg,{"или": "ё", "Вход с Apple": "Ворид шуда
 Object.assign(I18N.uz,{"Ссылка устарела или уже была использована. Запросите новую через «Забыли пароль?».": "Havola eskirgan yoki allaqachon ishlatilgan. «Parolni unutdingizmi?» orqali yangisini soʻrang."});
 Object.assign(I18N.tt,{"Ссылка устарела или уже была использована. Запросите новую через «Забыли пароль?».": "Сылтаманың вакыты чыккан яки ул инде кулланылган. «Серсүзне оныттыгызмы?» аша яңасын сорагыз."});
 Object.assign(I18N.tg,{"Ссылка устарела или уже была использована. Запросите новую через «Забыли пароль?».": "Пайванд кӯҳна шудааст ё аллакай истифода шудааст. Тавассути «Паролро фаромӯш кардед?» пайванди навро дархост кунед."});
+Object.assign(I18N.uz,{"Сообщения": "Xabarlar", "новое": "yangi", "Открыть задания": "Vazifalarni ochish", "Сообщений пока нет.": "Hozircha xabarlar yoʻq.", "Закрыть": "Yopish"});
+Object.assign(I18N.tt,{"Сообщения": "Хәбәрләр", "новое": "яңа", "Открыть задания": "Биремнәрне ачу", "Сообщений пока нет.": "Әлегә хәбәрләр юк.", "Закрыть": "Ябу"});
+Object.assign(I18N.tg,{"Сообщения": "Паёмҳо", "новое": "нав", "Открыть задания": "Кушодани вазифаҳо", "Сообщений пока нет.": "Ҳоло паём нест.", "Закрыть": "Пӯшидан"});
 function trS(s){const l=UL();if(l==='ru'||s==null)return s;s=String(s);if(!/[А-Яа-яЁё]/.test(s)&&!I18N[BL()]?.[s.trim()])return s;
  const d=I18N[BL()];if(!d)return s;const cv=l==='uz-Cyrl'?cyr:(x=>x);
  const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(d[core]!=null)return m[1]+cv(d[core])+m[3];
@@ -620,6 +626,61 @@ function nameView(){let pre='';try{pre=localStorage.getItem('oauth_name')||''}ca
  <form class="form card" id="f-myname"><h3 style="margin:0">Как вас зовут?</h3><p class="mut small" style="margin:0">Имя и фамилия, чтобы учитель видел вас в списке группы.</p>
  <div><label for="my-name">Имя и фамилия</label><input type="text" id="my-name" required minlength="2" maxlength="80" autocomplete="name" value="${esc(pre)}"></div>
  <div class="err">${esc(U.nameErr||'')}</div><button class="btn" type="submit">Продолжить</button></form></div>`}
+
+/* ===== сообщения учителя: колокольчик у ученика, вкладка «Сообщения» у учителя ===== */
+D.msgs=[];
+const msgDate=x=>new Date(x).toLocaleString(LOC(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function bellVis(){const b=$('bellbtn');if(!b)return;const on=!!(D.user&&D.me&&!isT()&&!U.recovery);b.hidden=!on;if(on)updateBell()}
+function updateBell(){const n=D.msgs.filter(m=>!m.read_at).length,c=$('bellcnt');if(!c)return;c.hidden=!n;c.textContent=n>99?'99+':String(n);
+ $('bellbtn')?.setAttribute('aria-label',n?`${t('Сообщения')}: ${n}`:t('Сообщения'))}
+async function loadMsgs(){if(!D.user||!D.me||isT())return;
+ const r=await sb.from('message_recipients').select('read_at,messages(id,title,body,assignment_id,created_at)').eq('student_id',D.user.id).limit(200);
+ if(r.error){console.error(r.error);return}
+ D.msgs=r.data.filter(x=>x.messages).map(x=>({...x.messages,read_at:x.read_at})).sort((a,b)=>b.created_at.localeCompare(a.created_at));updateBell();
+ if(document.querySelector('.thov[data-bell]'))document.querySelector('.thov[data-bell]').innerHTML=bellHtml()}
+function bellHtml(){return `<div class="thp" role="dialog" aria-modal="true" aria-label="Сообщения"><h3 style="margin:0 0 4px">Сообщения</h3>
+ <div class="msgs">${D.msgs.length?D.msgs.map(m=>`<div class="msg ${m.read_at?'':'new'}"><div class="small mut">${esc(msgDate(m.created_at))}${m.read_at?'':' · <b style="color:var(--ind)">'+t('новое')+'</b>'}</div><h4>${esc(m.title)}</h4>${m.body?`<div class="body">${esc(m.body)}</div>`:''}${m.assignment_id?`<button type="button" class="btn sm alt" data-msgasg="1" style="margin-top:8px">Открыть задания</button>`:''}</div>`).join(''):`<p class="mut">Сообщений пока нет.</p>`}</div>
+ <button type="button" class="btn" data-bellx style="width:100%">Закрыть</button></div>`}
+async function openBell(){let ov=document.querySelector('.thov[data-bell]');if(!ov){ov=document.createElement('div');ov.className='thov';ov.dataset.bell='1';document.body.appendChild(ov)}
+ ov.innerHTML=bellHtml();const ids=D.msgs.filter(m=>!m.read_at).map(m=>m.id);
+ if(ids.length){const r=await sb.rpc('mark_messages_read',{p_ids:ids});if(!r.error){const now=new Date().toISOString();D.msgs.forEach(m=>{if(ids.includes(m.id))m.read_at=m.read_at||now});updateBell()}}}
+function closeBell(){document.querySelector('.thov[data-bell]')?.remove();$('bellbtn')?.focus()}
+document.addEventListener('click',e=>{const el=e.target;
+ if(el.closest('#bellbtn')){openBell();return}
+ const ov=el.closest('.thov[data-bell]');if(!ov)return;
+ if(el.closest('[data-msgasg]')){closeBell();U.tab='hw';U.openAsg=null;render();window.scrollTo(0,0);return}
+ if(el===ov||el.closest('[data-bellx]'))closeBell()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.thov[data-bell]'))closeBell()});
+setInterval(()=>{if(document.visibilityState==='visible')loadMsgs()},120000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadMsgs()});
+/* учитель */
+async function loadSent(){const [st,ms,as]=await Promise.all([sb.rpc('teacher_students'),
+ sb.from('messages').select('id,title,body,audience_label,created_at,assignment_id,message_recipients(student_id,read_at)').eq('teacher_id',D.user.id).order('created_at',{ascending:false}).limit(50),
+ sb.from('assignments').select('id,title,group_id,due_date').in('group_id',D.groups.map(g=>g.id)).order('created_at',{ascending:false})]);
+ for(const r of [st,ms,as])if(r.error)throw r.error;
+ D.tstu=(st.data||[]).sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name),'ru'));D.sent=ms.data;D.tasg=as.data}
+const vMsg=()=>{if(!D.sent){loadSent().then(render).catch(fail);return '<div class="loading">Загрузка…</div>'}
+ const aud=U.mAud||'all',gid=aud.startsWith('group:')?aud.slice(6):null,nm=new Map((D.tstu||[]).map(x=>[x.id,x.full_name]));
+ const asgs=gid?D.tasg.filter(a=>a.group_id===gid):[];
+ return `<h1>Сообщения ученикам</h1>
+ <form class="form card" id="f-msg">
+ <div><label for="m-aud">Кому</label><select id="m-aud" data-maud="1">
+  <option value="all" ${aud==='all'?'selected':''}>Всем ученикам</option>
+  <option value="section:male" ${aud==='section:male'?'selected':''}>${SEC.male}</option>
+  <option value="section:female" ${aud==='section:female'?'selected':''}>${SEC.female}</option>
+  <optgroup label="Группа">${D.groups.map(g=>`<option value="group:${g.id}" ${aud==='group:'+g.id?'selected':''}>${esc(g.name)}${g.section?' · '+(g.section==='male'?'М':'Ж'):''}</option>`).join('')}</optgroup>
+  <option value="student" ${aud==='student'?'selected':''}>Одному ученику…</option></select></div>
+ ${aud==='student'?`<div><label for="m-stu">Ученик</label><select id="m-stu" required><option value="">— выберите —</option>${(D.tstu||[]).map(x=>`<option value="${x.id}">${esc(x.full_name)} · ${esc(x.group_name)}</option>`).join('')}</select></div>`:''}
+ <div><label for="m-title">Заголовок</label><input type="text" id="m-title" required maxlength="120" placeholder="Например: Завтра урок в 19:00"></div>
+ <div><label for="m-body">Текст</label><textarea id="m-body" rows="5" maxlength="4000"></textarea></div>
+ ${asgs.length?`<div><label for="m-asg">Ссылка на задание (необязательно)</label><select id="m-asg"><option value="">— без задания —</option>${asgs.map(a=>`<option value="${a.id}">${esc(a.title)}${a.due_date?' · до '+fmt(a.due_date):''}</option>`).join('')}</select></div>`:''}
+ <button class="btn" type="submit">Отправить</button></form>
+ <h2>Отправленные</h2>
+ ${D.sent.length?`<div class="list">${D.sent.map(m=>{const rc=m.message_recipients||[],rd=rc.filter(x=>x.read_at).length,un=rc.filter(x=>!x.read_at);
+  return `<div class="item" style="display:block"><div class="small mut">${esc(msgDate(m.created_at))} · ${esc(m.audience_label||'')}</div><b>${esc(m.title)}</b>${m.body?`<div class="small" style="white-space:pre-wrap;margin-top:4px">${esc(m.body)}</div>`:''}
+  <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><span class="tag">Прочитали ${rd} из ${rc.length}</span>${un.length?`<button type="button" class="btn sm alt" data-act="z_munread" data-id="${m.id}">${U.mOpen===m.id?'Скрыть':'Кто не прочитал'}</button>`:''}<button type="button" class="btn sm del" data-act="z_mdel" data-id="${m.id}">Удалить</button></div>
+  ${U.mOpen===m.id?`<div class="small" style="margin-top:8px">${un.map(x=>esc(nm.get(x.student_id)||'Ученик')).join(', ')}</div>`:''}</div>`}).join('')}</div>`:'<p class="mut">Вы ещё не отправляли сообщений.</p>'}`};
+document.addEventListener('change',e=>{if(e.target.matches('[data-maud]')){U.mAud=e.target.value;const tt=$('m-title')?.value,bb=$('m-body')?.value;render();if($('m-title'))$('m-title').value=tt||'';if($('m-body'))$('m-body').value=bb||''}});
 async function loadMe(){const {data,error}=await sb.from('profiles').select('*').eq('id',D.user.id).single();if(error)throw error;D.me=data;syncTheme();await applyOauthName()}
 async function loadStudent(){
  const m=await sb.from('group_members').select('group_id').eq('student_id',D.user.id);if(m.error)throw m.error;
@@ -640,6 +701,7 @@ async function loadV2(gid){const uid=D.user.id;D.marks=new Map();D.tlog=[];D.exa
  try{const [lm,tl,ex,st]=await Promise.all([sb.from('lesson_marks').select('*').eq('student_id',uid),sb.from('training_log').select('*').eq('student_id',uid).gte('day',dstr(14)),sb.from('exams').select('*').eq('group_id',gid).order('opens_at',{ascending:false}),sb.rpc('exam_my_status')]);
   if(!lm.error)D.marks=new Map(lm.data.map(m=>[m.chapter_id+':'+m.lesson,m]));if(!tl.error)D.tlog=tl.data;if(!ex.error)D.exams=ex.data;if(!st.error)D.exst=new Map((st.data||[]).map(x=>[x.exam_id,x]))}catch(e){console.error(e)}}
 async function loadTeacher(){
+ D.sent=null;
  const g=await sb.from('groups').select('*').eq('teacher_id',D.user.id).order('created_at');if(g.error)throw g.error;D.garch=g.data.filter(x=>x.archived_at);D.groups=g.data.filter(x=>!x.archived_at);
  {let all=[],from=0;for(;;){const q=await sb.from('grammar_questions').select('*').order('chapter_id').order('sort').order('id').range(from,from+999);if(q.error){console.error(q.error);break}all=all.concat(q.data);if(q.data.length<1000)break;from+=1000}D.gq=all}
  D.gdl=[];D.gtl=[];D.exams=[];D.att=[];
@@ -663,8 +725,8 @@ async function boot(){
  if(!isT()){if(U.picked&&L&&L!==D.me.lang){const r=await sb.rpc('set_lang',{p_lang:L});if(!r.error)D.me.lang=L}else if(D.me.lang&&(!L||!QS.get('lang')))setL(D.me.lang)}
  await loadTr();langSel();if(isT())await loadTeacher();else await loadStudent();
  $('me').textContent=D.me.full_name+(isT()?' · учитель':'');$('logout').hidden=false;
- if(isT()&&!['group','asg','mat','stats','exam','lessons'].includes(U.tab))U.tab='group';
- render()}catch(e){fail(e);$('app').innerHTML='<div class="loading">Не удалось загрузить данные. Обновите страницу.</div>'}}
+ if(isT()&&!['group','asg','mat','stats','exam','msg','lessons'].includes(U.tab))U.tab='group';
+ render();if(!isT())loadMsgs()}catch(e){fail(e);$('app').innerHTML='<div class="loading">Не удалось загрузить данные. Обновите страницу.</div>'}}
 
 /* ===== вход и регистрация ===== */
 function authView(){$('nav').innerHTML='';$('me').textContent='';$('logout').hidden=true;
@@ -684,9 +746,9 @@ function authView(){$('nav').innerHTML='';$('me').textContent='';$('logout').hid
 const AUTHERR={'Invalid login credentials':'Неверная почта или пароль','User already registered':'Эта почта уже зарегистрирована','Email not confirmed':'Почта не подтверждена. Проверьте письмо'};
 
 /* ===== экраны ===== */
-const NAV={st:[['home','Главная'],['lessons','Уроки'],['words','Слова'],['hw','Задания']],te:[['group','Группа'],['asg','Задания'],['mat','Материал'],['stats','Статистика'],['exam','Экзамен'],['lessons','Уроки']]};
+const NAV={st:[['home','Главная'],['lessons','Уроки'],['words','Слова'],['hw','Задания']],te:[['group','Группа'],['asg','Задания'],['mat','Материал'],['stats','Статистика'],['exam','Экзамен'],['msg','Сообщения'],['lessons','Уроки']]};
 function nav(){$('nav').innerHTML=NAV[isT()?'te':'st'].map(([k,t])=>`<button data-tab="${k}" class="${U.tab===k?'on':''}">${t}</button>`).join('')}
-function render(){langSel();if(U.recovery&&D.user){$('app').innerHTML=authView();return}
+function render(){langSel();bellVis();if(U.recovery&&D.user){$('app').innerHTML=authView();return}
  if(!D.user){$('app').innerHTML=(!L&&enabledLangs().length>1)?pickView():authView();return}
  if(!D.me){$('app').innerHTML='<div class="loading">Загрузка…</div>';return}
  if(needName()){$('nav').innerHTML='';$('app').innerHTML=nameView();return}
@@ -1051,6 +1113,7 @@ const byIds=ids=>ids.map(id=>D.words.find(w=>w.id===id)).filter(Boolean);
 const wkey=w=>w.ar+'|'+w.ru;
 const taken=id=>{const p=D.prog.get(id);return !!p&&(p.stage>0||p.known)};
 const SEC={male:'Мужской класс',female:'Женский класс'};
+V.msg=vMsg;
 const visGroups=()=>!U.sec||U.sec==='all'?D.groups:D.groups.filter(x=>x.section===U.sec);
 const secChips=()=>`<div class="row" style="gap:8px;margin:0 0 14px;flex-wrap:wrap">${[['all','Все'],['male',SEC.male],['female',SEC.female]].map(([k,l])=>`<button class="chip ${(U.sec||'all')===k?'on':''}" data-act="z_sec" data-id="${k}" aria-pressed="${(U.sec||'all')===k}">${l}</button>`).join('')}</div>`;
 const curBook=()=>D.group?.current_book||1;
@@ -1406,6 +1469,8 @@ async function zGroupAct(a,d,t){
   if(nm===null)return;if(nm.trim()!==D.group.name.trim()){toast('Название не совпало, группа не удалена');return}
   const r=await sb.from('groups').delete().eq('id',D.group.id);if(r.error)throw r.error;D.group=null;U.openAsg=null;U.openEx=null;toast('Группа удалена');await loadTeacher();render()}}
 async function zAct(a,d,t){
+ if(a==='z_munread'){U.mOpen=U.mOpen===d.id?null:d.id;render();return}
+ if(a==='z_mdel'){if(!confirm('Удалить сообщение? Ученики его больше не увидят.'))return;const r=await sb.rpc('delete_message',{p_id:d.id});if(r.error)throw r.error;D.sent=null;toast('Сообщение удалено');render();return}
  if(a==='z_garch'||a==='z_gunarch'||a==='z_gdel'||a==='z_kick'||a==='z_sec'||a==='z_rename'||a==='z_lang'){await zGroupAct(a,d,t);return}
  if(a==='z_quick'){startQuick();return}
  if(a==='z_rate'){const q=Q.list[Q.at];if(q&&!q.rq&&Q.rt)Q.rt.set(q.w.id,+d.r);await qNext()}
@@ -1518,6 +1583,9 @@ document.addEventListener('change',async e=>{const t=e.target;try{
  }catch(err){fail(err)}});
 document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault();const btn=f.querySelector('button:not([type=button])');if(btn)btn.disabled=true;
  try{
+ if(f.id==='f-msg'){const aud=U.mAud||'all';let ty=aud,ref=null;if(aud.includes(':')){[ty,ref]=aud.split(':')}if(aud==='student'){ref=$('m-stu').value;if(!ref){toast('Выберите ученика');return}}
+  const r=await sb.rpc('send_message',{p_title:$('m-title').value,p_body:$('m-body').value,p_audience:ty,p_ref:ref,p_assignment:$('m-asg')?.value||null});if(r.error)throw r.error;
+  toast(`Отправлено: ${r.data.count} уч.`);D.sent=null;render();return}
  if(f.id==='f-myname'){U.nameErr='';const r=await sb.rpc('set_my_name',{p_name:$('my-name').value});if(r.error){U.nameErr=trS(r.error.message);render();return}D.me.full_name=r.data;try{localStorage.removeItem('oauth_name')}catch(x){}$('me').textContent=D.me.full_name;render();return}
  if(f.id==='f-auth'){U.authErr='';const email=$('a-email').value.trim();
   if(U.auth==='forgot'){const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:SITE_URL()});if(r.error)throw r.error;U.auth='login';U.authErr='';toast('Ссылка отправлена. Проверьте почту');render();return}
