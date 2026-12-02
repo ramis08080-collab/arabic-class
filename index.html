@@ -681,6 +681,18 @@ const vMsg=()=>{if(!D.sent){loadSent().then(render).catch(fail);return '<div cla
   <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><span class="tag">Прочитали ${rd} из ${rc.length}</span>${un.length?`<button type="button" class="btn sm alt" data-act="z_munread" data-id="${m.id}">${U.mOpen===m.id?'Скрыть':'Кто не прочитал'}</button>`:''}<button type="button" class="btn sm del" data-act="z_mdel" data-id="${m.id}">Удалить</button></div>
   ${U.mOpen===m.id?`<div class="small" style="margin-top:8px">${un.map(x=>esc(nm.get(x.student_id)||'Ученик')).join(', ')}</div>`:''}</div>`}).join('')}</div>`:'<p class="mut">Вы ещё не отправляли сообщений.</p>'}`};
 document.addEventListener('change',e=>{if(e.target.matches('[data-maud]')){U.mAud=e.target.value;const tt=$('m-title')?.value,bb=$('m-body')?.value;render();if($('m-title'))$('m-title').value=tt||'';if($('m-body'))$('m-body').value=bb||''}});
+
+/* ===== push-уведомления (только в приложениях iOS/Android) ===== */
+let PUSH_INIT=false,PUSH_OPEN=false;
+async function initPush(){const PN=window.Capacitor?.Plugins?.PushNotifications;if(!NATIVE()||!PN||!D.user||isT())return;
+ try{if(!PUSH_INIT){PUSH_INIT=true;
+  await PN.addListener('registration',async t=>{try{localStorage.setItem('push_token',t.value)}catch(x){}await sb.rpc('register_push_token',{p_token:t.value,p_platform:PLAT()})});
+  await PN.addListener('registrationError',e=>console.warn('push',e));
+  await PN.addListener('pushNotificationReceived',()=>loadMsgs());
+  await PN.addListener('pushNotificationActionPerformed',async()=>{PUSH_OPEN=true;await loadMsgs();if(D.user&&!isT()){PUSH_OPEN=false;openBell()}})}
+  let st=await PN.checkPermissions();if(st.receive==='prompt'||st.receive==='prompt-with-rationale')st=await PN.requestPermissions();
+  if(st.receive==='granted')await PN.register()}catch(e){console.warn('push',e)}}
+async function dropPush(){let tk='';try{tk=localStorage.getItem('push_token')||''}catch(x){}if(tk){await sb.rpc('unregister_push_token',{p_token:tk}).catch(()=>{});try{localStorage.removeItem('push_token')}catch(x){}}}
 async function loadMe(){const {data,error}=await sb.from('profiles').select('*').eq('id',D.user.id).single();if(error)throw error;D.me=data;syncTheme();await applyOauthName()}
 async function loadStudent(){
  const m=await sb.from('group_members').select('group_id').eq('student_id',D.user.id);if(m.error)throw m.error;
@@ -726,7 +738,7 @@ async function boot(){
  await loadTr();langSel();if(isT())await loadTeacher();else await loadStudent();
  $('me').textContent=D.me.full_name+(isT()?' · учитель':'');$('logout').hidden=false;
  if(isT()&&!['group','asg','mat','stats','exam','msg','lessons'].includes(U.tab))U.tab='group';
- render();if(!isT())loadMsgs()}catch(e){fail(e);$('app').innerHTML='<div class="loading">Не удалось загрузить данные. Обновите страницу.</div>'}}
+ render();if(!isT()){loadMsgs().then(()=>{if(PUSH_OPEN){PUSH_OPEN=false;openBell()}});initPush()}}catch(e){fail(e);$('app').innerHTML='<div class="loading">Не удалось загрузить данные. Обновите страницу.</div>'}}
 
 /* ===== вход и регистрация ===== */
 function authView(){$('nav').innerHTML='';$('me').textContent='';$('logout').hidden=true;
@@ -1500,7 +1512,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.act==='lang_pick'){if(d.l==='uz*'){const u=enabledLangs().filter(c=>c.startsWith('uz'));if(u.length>1){U.pickUz=true;render();return}d.l=u[0]}U.pickUz=false;U.picked=true;setL(d.l);if(TR_L!=='ru'&&TR_L!==d.l&&d.l!=='ru'){location.reload();return}render();return}
  if(d.act==='lang_back'){U.pickUz=false;render();return}
  if(d.act==='lang_reset'){L=null;try{localStorage.removeItem('lang')}catch(e){}U.pickUz=false;render();return}
- if(t.id==='logout'){navigator.serviceWorker?.controller?.postMessage('clear-api');await sb.auth.signOut();return}
+ if(t.id==='logout'){navigator.serviceWorker?.controller?.postMessage('clear-api');await dropPush();await sb.auth.signOut();return}
  if(d.tab){if(d.tab==='lessons')U.book=null;U.tab=d.tab;U.lessonOpen=false;U.part=null;U.openAsg=null;U.openEx=null;render();window.scrollTo(0,0);return}
  if(t.id==='fc'){F.fl=!F.fl;$('fc').classList.toggle('fl',F.fl);return}
  if(d.dir){F.dir=d.dir;F.fl=false;drawF();return}
@@ -1585,7 +1597,7 @@ document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault()
  try{
  if(f.id==='f-msg'){const aud=U.mAud||'all';let ty=aud,ref=null;if(aud.includes(':')){[ty,ref]=aud.split(':')}if(aud==='student'){ref=$('m-stu').value;if(!ref){toast('Выберите ученика');return}}
   const r=await sb.rpc('send_message',{p_title:$('m-title').value,p_body:$('m-body').value,p_audience:ty,p_ref:ref,p_assignment:$('m-asg')?.value||null});if(r.error)throw r.error;
-  toast(`Отправлено: ${r.data.count} уч.`);D.sent=null;render();return}
+  toast(`Отправлено: ${r.data.count} уч.`);sb.functions.invoke('send-push',{body:{message_id:r.data.id}}).catch(()=>{});D.sent=null;render();return}
  if(f.id==='f-myname'){U.nameErr='';const r=await sb.rpc('set_my_name',{p_name:$('my-name').value});if(r.error){U.nameErr=trS(r.error.message);render();return}D.me.full_name=r.data;try{localStorage.removeItem('oauth_name')}catch(x){}$('me').textContent=D.me.full_name;render();return}
  if(f.id==='f-auth'){U.authErr='';const email=$('a-email').value.trim();
   if(U.auth==='forgot'){const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:SITE_URL()});if(r.error)throw r.error;U.auth='login';U.authErr='';toast('Ссылка отправлена. Проверьте почту');render();return}
