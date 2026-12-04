@@ -63,5 +63,9 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Микрофон нужен, чтобы задавать вопросы голосом на уроке в эфире и записывать своё произношение в упражнениях.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Камера нужна учителю, чтобы вести урок в эфире. Ученикам камера не нужна и не включается.</string>
 </dict>
 </plist>
