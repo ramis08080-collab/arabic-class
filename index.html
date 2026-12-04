@@ -198,6 +198,21 @@ audio{width:100%;margin:6px 0}
 .opt.sel{border-color:var(--ind);background:color-mix(in srgb,var(--ind) 14%,var(--card))}
 .tag.gold{background:#ffe08a;color:#4a3300}
 .lstat{padding:0 16px 10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+/* «Сообщения»: справа — кому доступен эфир */
+.mgrid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:18px;align-items:start;margin-bottom:8px}
+.mgrid>.form{max-width:none}
+.lvcol{display:grid;gap:14px}
+.lva .seg{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.lva .seg label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer;background:var(--bg)}
+.lva .seg label.on{border-color:var(--ind);color:var(--ind);background:color-mix(in srgb,var(--ind) 10%,var(--bg))}
+.lva .seg input{accent-color:var(--ind)}
+.lvlist{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg)}
+.lvrow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.lvrow:last-child{border-bottom:0} .lvrow input{width:18px;height:18px;accent-color:var(--ind);flex:none}
+.lvrow .g{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}
+.lvcnt{font-size:14px;font-weight:700;margin:6px 0 10px} .lvcnt.zero{color:#b45309}
+.lvsend{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:grid;gap:8px}
+@media(max-width:900px){.mgrid{grid-template-columns:1fr}}
 /* вкладка «Видеокласс»: окно видеосервера между шапкой и нижней панелью */
 #live{position:fixed;left:0;right:0;top:0;bottom:0;z-index:4;background:var(--bg)}
 #live iframe{width:100%;height:100%;border:0;display:block}
@@ -669,10 +684,55 @@ async function loadSent(){const [st,ms,as]=await Promise.all([sb.rpc('teacher_st
  sb.from('assignments').select('id,title,group_id,due_date').in('group_id',D.groups.map(g=>g.id)).order('created_at',{ascending:false})]);
  for(const r of [st,ms,as])if(r.error)throw r.error;
  D.tstu=(st.data||[]).sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name),'ru'));D.sent=ms.data;D.tasg=as.data}
+/* ===== «Эфир»: кому из учеников доступен эфир (по классам) =====
+   «Всем ученикам класса» или «Выбранным». Неотмеченные не получают ссылку и не могут войти в эфир. */
+const LV_LINK='https://arabic.darulmaarif.ru/#live';
+async function lvLoad(){const r=await sb.rpc('live_audience_get');if(r.error)throw r.error;D.lva=r.data;U.lvd={};
+ for(const k of ['male','female']){const x=D.lva[k]||{mode:'all',students:[]};U.lvd[k]={mode:x.mode,sel:new Set(x.students.filter(s=>s.on).map(s=>s.id)),q:'',dirty:false}}}
+function lvCount(k){const d=U.lvd[k],all=(D.lva[k]?.students||[]);const n=d.mode==='all'?all.length:all.filter(s=>d.sel.has(s.id)).length;return [n,all.length]}
+function lvCntHtml(k){const [n,t]=lvCount(k);return n?`Доступ к эфиру и ссылку получат: ${n} из ${t}`:'Никто из класса не получит доступ к эфиру'}
+function lvCard(k){const d=U.lvd[k],st=D.lva[k]?.students||[],sel=d.mode==='selected',n=lvCount(k)[0];
+ return `<div class="card lva" data-lvcard="${k}"><h3>Эфир · ${SEC[k]}</h3>
+ <div class="seg"><label class="${sel?'':'on'}"><input type="radio" name="lvm-${k}" value="all" data-lvmode="${k}" ${sel?'':'checked'}>Всем ученикам класса</label><label class="${sel?'on':''}"><input type="radio" name="lvm-${k}" value="selected" data-lvmode="${k}" ${sel?'checked':''}>Выбранным</label></div>
+ ${sel?`<input type="search" placeholder="Поиск по имени" data-lvq="${k}" value="${esc(d.q)}" autocomplete="off">
+ <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="chip" data-lv="all" data-sec="${k}">Отметить всех</button><button type="button" class="chip" data-lv="none" data-sec="${k}">Снять все</button></div>
+ <div class="lvlist">${st.length?st.map(s=>`<label class="lvrow" data-lvname="${esc(String(s.name).toLowerCase())}" ${d.q&&!String(s.name).toLowerCase().includes(d.q.toLowerCase())?'hidden':''}><input type="checkbox" data-lvst="${k}" value="${s.id}" ${d.sel.has(s.id)?'checked':''}><span>${esc(s.name)}</span><span class="g">${esc(s.group||'')}</span></label>`).join(''):'<div class="mut small" style="padding:10px 12px">В этом классе пока нет учеников.</div>'}</div>`
+ :`<p class="mut small" style="margin:0 0 6px">Доступ к эфиру у всех учеников класса, включая новых.</p>`}
+ <div class="lvcnt ${n?'':'zero'}" data-lvcnt="${k}">${lvCntHtml(k)}</div>
+ <button type="button" class="btn" data-lv="save" data-sec="${k}" ${d.dirty?'':'disabled'}>${d.dirty?'Сохранить':'Сохранено'}</button>
+ <div class="lvsend"><b class="small">Отправить ссылку на эфир сейчас</b>
+ <input type="text" maxlength="300" placeholder="Текст, например: эфир начнётся в 19:00 (необязательно)" data-lvtxt="${k}">
+ <button type="button" class="btn alt" data-lv="send" data-sec="${k}" ${n&&!d.dirty?'':'disabled'}>${d.dirty?'Сначала сохраните изменения':`Отправить ссылку · ${n} уч.`}</button></div></div>`}
+function lvView(){if(!D.lva){lvLoad().then(render).catch(fail);return '<div class="card"><div class="loading">Загрузка…</div></div>'}
+ return lvCard('male')+lvCard('female')}
+// перерисовать, не теряя набранный текст сообщения
+function lvRender(){const tt=$('m-title')?.value,bb=$('m-body')?.value,tx={};document.querySelectorAll('[data-lvtxt]').forEach(i=>tx[i.dataset.lvtxt]=i.value);
+ render();if($('m-title'))$('m-title').value=tt||'';if($('m-body'))$('m-body').value=bb||'';document.querySelectorAll('[data-lvtxt]').forEach(i=>i.value=tx[i.dataset.lvtxt]||'')}
+function lvTouch(k){U.lvd[k].dirty=true;const c=document.querySelector(`[data-lvcnt="${k}"]`),n=lvCount(k)[0];if(c){c.textContent=lvCntHtml(k);c.classList.toggle('zero',!n)}
+ const b=document.querySelector(`[data-lv="save"][data-sec="${k}"]`);if(b){b.disabled=false;b.textContent='Сохранить'}
+ const s=document.querySelector(`[data-lv="send"][data-sec="${k}"]`);if(s){s.disabled=true;s.textContent='Сначала сохраните изменения'}}
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.matches('[data-lvmode]')){const k=t.dataset.lvmode;U.lvd[k].mode=t.value;U.lvd[k].dirty=true;lvRender();return}
+ if(t.matches('[data-lvst]')){const k=t.dataset.lvst;t.checked?U.lvd[k].sel.add(t.value):U.lvd[k].sel.delete(t.value);lvTouch(k)}});
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches('[data-lvq]'))return;const k=t.dataset.lvq,q=t.value.trim().toLowerCase();U.lvd[k].q=t.value;
+ document.querySelectorAll(`[data-lvcard="${k}"] .lvrow`).forEach(r=>r.hidden=!!q&&!r.dataset.lvname.includes(q))});
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-lv]');if(!b)return;const k=b.dataset.sec,d=U.lvd?.[k];if(!d)return;
+ try{
+ if(b.dataset.lv==='all'||b.dataset.lv==='none'){document.querySelectorAll(`[data-lvcard="${k}"] .lvrow:not([hidden]) input`).forEach(i=>{i.checked=b.dataset.lv==='all';i.checked?d.sel.add(i.value):d.sel.delete(i.value)});lvTouch(k);return}
+ if(b.dataset.lv==='save'){b.disabled=true;const r=await sb.rpc('live_audience_set',{p_section:k,p_mode:d.mode,p_ids:d.mode==='selected'?[...d.sel]:[]});if(r.error)throw r.error;
+  const q=d.q;await lvLoad();U.lvd[k].q=q;toast('Сохранено');lvRender();return}
+ if(b.dataset.lv==='send'){if(d.dirty){toast('Сначала нажмите «Сохранить»');return}const n=lvCount(k)[0];
+  if(!confirm(`Отправить ссылку на эфир ${n} уч. (${SEC[k]})? Придёт сообщение и уведомление на телефон.`))return;
+  const txt=(document.querySelector(`[data-lvtxt="${k}"]`)?.value||'').trim();b.disabled=true;
+  const r=await sb.rpc('live_notify',{p_title:'Ссылка на эфир',p_body:(txt?txt+'\n\n':'')+'Откройте вкладку «Эфир» в приложении: '+LV_LINK,p_section:k});if(r.error)throw r.error;
+  let c=0;for(const m of (r.data||[])){c+=m.count||0;sb.functions.invoke('send-push',{body:{message_id:m.id}}).catch(()=>{})}
+  toast(`Ссылка отправлена: ${c} уч.`);D.sent=null;render();return}
+ }catch(err){b.disabled=false;fail(err)}});
 const vMsg=()=>{if(!D.sent){loadSent().then(render).catch(fail);return '<div class="loading">Загрузка…</div>'}
  const aud=U.mAud||'all',gid=aud.startsWith('group:')?aud.slice(6):null,nm=new Map((D.tstu||[]).map(x=>[x.id,x.full_name]));
  const asgs=gid?D.tasg.filter(a=>a.group_id===gid):[];
  return `<h1>Сообщения ученикам</h1>
+ <div class="mgrid">
  <form class="form card" id="f-msg">
  <div><label for="m-aud">Кому</label><select id="m-aud" data-maud="1">
   <option value="all" ${aud==='all'?'selected':''}>Всем ученикам</option>
@@ -685,6 +745,8 @@ const vMsg=()=>{if(!D.sent){loadSent().then(render).catch(fail);return '<div cla
  <div><label for="m-body">Текст</label><textarea id="m-body" rows="5" maxlength="4000"></textarea></div>
  ${asgs.length?`<div><label for="m-asg">Ссылка на задание (необязательно)</label><select id="m-asg"><option value="">— без задания —</option>${asgs.map(a=>`<option value="${a.id}">${esc(a.title)}${a.due_date?' · до '+fmt(a.due_date):''}</option>`).join('')}</select></div>`:''}
  <button class="btn" type="submit">Отправить</button></form>
+ <div class="lvcol">${lvView()}</div>
+ </div>
  <h2>Отправленные</h2>
  ${D.sent.length?`<div class="list">${D.sent.map(m=>{const rc=m.message_recipients||[],rd=rc.filter(x=>x.read_at).length,un=rc.filter(x=>!x.read_at);
   return `<div class="item" style="display:block"><div class="small mut">${esc(msgDate(m.created_at))} · ${esc(m.audience_label||'')}</div><b>${esc(m.title)}</b>${m.body?`<div class="small" style="white-space:pre-wrap;margin-top:4px">${esc(m.body)}</div>`:''}

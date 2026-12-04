@@ -1,0 +1,9 @@
+-- Видеокласс: кому из учеников доступен эфир. Применено в базе 2026-12-04 (миграция videoclass_live_audience).
+-- Таблицы live_audience (режим «all»/«selected» по классу учителя) и live_allowed (отмеченные ученики),
+-- закрыты RLS без политик — работа только через функции:
+--   live_audience_get()                      — учитель: режим и ученики по классам с отметками
+--   live_audience_set(section, mode, ids[])  — учитель: сохранить
+--   live_notify(title, body, section|null)   — учитель: сообщение об эфире только допущенным
+--   live_whoami()                            — добавлено поле live у классов ученика
+-- Полный текст — в базе (pg_get_functiondef); копия прежних версий — private.fn_backups,
+-- 'restore-2026-12-04-before-live-audience/%'.
