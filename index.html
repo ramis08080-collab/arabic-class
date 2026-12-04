@@ -181,7 +181,7 @@ audio{width:100%;margin:6px 0}
 @media(max-width:700px){
  nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);justify-content:space-around;padding:0 4px env(safe-area-inset-bottom,0);max-width:none;flex-wrap:nowrap;z-index:6}
  nav button{border-bottom:0;border-top:3px solid transparent;flex:1;font-size:16px;padding:14px 2px 12px;min-height:52px}
- nav button:first-child:nth-last-child(5),nav button:first-child:nth-last-child(5)~button{font-size:13px}
+ nav button:first-child:nth-last-child(5),nav button:first-child:nth-last-child(5)~button{font-size:15px;letter-spacing:-.01em;padding-left:1px;padding-right:1px}
  nav button.on{border-top-color:var(--ind)}
  .cover{grid-template-columns:minmax(0,1fr)}
 }
@@ -860,7 +860,9 @@ addEventListener('resize',livePos);
 
 /* ===== экраны ===== */
 const NAV={st:[['home','Главная'],['lessons','Уроки'],['words','Слова'],['hw','Задания'],['live','Эфир']],te:[['group','Группа'],['asg','Задания'],['mat','Материал'],['stats','Статистика'],['exam','Экзамен'],['msg','Сообщения'],['lessons','Уроки'],['live','Видеокласс']]};
-function nav(){$('nav').innerHTML=NAV[isT()?'te':'st'].map(([k,t])=>`<button data-tab="${k}" class="${U.tab===k?'on':''}">${t}</button>`).join('')}
+function nav(){$('nav').innerHTML=NAV[isT()?'te':'st'].map(([k,t])=>`<button data-tab="${k}" class="${U.tab===k?'on':''}">${t}</button>`).join('');navFit()}
+function navFit(){if(isT())return;requestAnimationFrame(()=>{for(const b of $('nav').children){b.style.fontSize='';let f=parseFloat(getComputedStyle(b).fontSize);while(b.scrollWidth>b.clientWidth+1&&f>11){f-=.5;b.style.fontSize=f+'px'}}})}
+addEventListener('resize',()=>{if(D.user)navFit()});
 function render(){liveVis();langSel();bellVis();document.body.classList.toggle('wide',isT());if(U.recovery&&D.user){$('app').innerHTML=authView();return}
  if(!D.user){$('app').innerHTML=(!L&&enabledLangs().length>1)?pickView():authView();return}
  if(!D.me){$('app').innerHTML='<div class="loading">Загрузка…</div>';return}
