@@ -216,6 +216,8 @@ audio{width:100%;margin:6px 0}
 /* вкладка «Видеокласс»: окно видеосервера между шапкой и нижней панелью */
 #live{position:fixed;left:0;right:0;top:0;bottom:0;z-index:4;background:var(--bg)}
 #live iframe{width:100%;height:100%;border:0;display:block}
+/* телефон боком во время эфира: видео на весь экран, без шапки и нижних вкладок */
+@media (orientation:landscape) and (max-height:540px){body.live-on header,body.live-on nav{display:none!important}body.live-on #live{top:0!important;bottom:0!important;padding:0 env(safe-area-inset-right,0) 0 env(safe-area-inset-left,0);background:#000}}
 </style></head><body>
 <header><div class="bar"><div class="logo"><span>Класс арабского</span></div><span class="who-me" id="me"></span><button type="button" class="chip" id="bellbtn" aria-label="Сообщения" title="Сообщения" hidden style="min-height:36px;padding:3px 10px;font-size:18px;line-height:1">🔔<span class="bellcnt" id="bellcnt" hidden></span></button><button type="button" class="chip" id="thbtn" aria-label="Настройки" title="Настройки" style="min-height:36px;min-width:44px;padding:5px 9px;line-height:1;display:inline-flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><select id="langsel" hidden aria-label="Язык" style="width:auto;max-width:170px;margin-right:6px"></select><button class="btn alt sm" id="logout" hidden>Выйти</button></div><nav id="nav"></nav></header>
 <main id="app"><div class="loading">Загрузка…</div></main>
@@ -853,10 +855,10 @@ function livePos(){const box=$('live');if(box.hidden)return;const n=$('nav'),fix
 function liveVis(){const box=$('live');if(!box)return;
  const on=U.tab==='live'&&!!D.user&&!!D.me&&!U.recovery&&!needName()&&(isT()||!!D.group);
  if(on&&!liveFrame){liveFrame=document.createElement('iframe');liveFrame.title='Видеокласс';
-  liveFrame.allow='camera; microphone; display-capture; autoplay; fullscreen';liveFrame.src=LIVE_URL+'/';box.appendChild(liveFrame)}
- box.hidden=!on;$('app').hidden=on;if(on)setTimeout(livePos,0)}
+  liveFrame.allow=PLAT()==='ios'?'camera; microphone; autoplay':'camera; microphone; display-capture; autoplay; fullscreen';liveFrame.src=LIVE_URL+'/';box.appendChild(liveFrame)}
+ box.hidden=!on;$('app').hidden=on;document.body.classList.toggle('live-on',on);if(on)setTimeout(livePos,0)}
 function liveClose(){if(liveFrame){liveFrame.remove();liveFrame=null}const box=$('live');if(box)box.hidden=true;$('app').hidden=false}
-addEventListener('resize',livePos);
+addEventListener('resize',livePos);addEventListener('orientationchange',()=>{setTimeout(livePos,150);setTimeout(livePos,600)});
 
 /* ===== экраны ===== */
 const NAV={st:[['home','Главная'],['lessons','Уроки'],['words','Слова'],['hw','Задания'],['live','Эфир']],te:[['group','Группа'],['asg','Задания'],['mat','Материал'],['stats','Статистика'],['exam','Экзамен'],['msg','Сообщения'],['lessons','Уроки'],['live','Видеокласс']]};
