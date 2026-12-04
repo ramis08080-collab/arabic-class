@@ -45,6 +45,8 @@ nav{max-width:1000px;margin:auto;display:flex;gap:4px;padding:0 12px;flex-wrap:w
 nav button{border:0;background:none;padding:12px 14px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;min-height:44px}
 nav button.on{color:var(--ind);border-color:var(--ind)}
 main{max-width:1000px;margin:auto;padding:20px 16px 110px}
+/* учителю — на всю ширину ноутбука: таблицы материала, статистики и заданий не сжимаются */
+body.wide .bar,body.wide nav,body.wide main{max-width:min(1600px,96vw)}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
 h2{font-size:21px;margin:28px 0 12px}
 .mut{color:var(--mut)}.small{font-size:14px}
@@ -774,7 +776,7 @@ const AUTHERR={'Invalid login credentials':'Неверная почта или �
 /* ===== экраны ===== */
 const NAV={st:[['home','Главная'],['lessons','Уроки'],['words','Слова'],['hw','Задания']],te:[['group','Группа'],['asg','Задания'],['mat','Материал'],['stats','Статистика'],['exam','Экзамен'],['msg','Сообщения'],['lessons','Уроки']]};
 function nav(){$('nav').innerHTML=NAV[isT()?'te':'st'].map(([k,t])=>`<button data-tab="${k}" class="${U.tab===k?'on':''}">${t}</button>`).join('')}
-function render(){langSel();bellVis();if(U.recovery&&D.user){$('app').innerHTML=authView();return}
+function render(){langSel();bellVis();document.body.classList.toggle('wide',isT());if(U.recovery&&D.user){$('app').innerHTML=authView();return}
  if(!D.user){$('app').innerHTML=(!L&&enabledLangs().length>1)?pickView():authView();return}
  if(!D.me){$('app').innerHTML='<div class="loading">Загрузка…</div>';return}
  if(needName()){$('nav').innerHTML='';$('app').innerHTML=nameView();return}
