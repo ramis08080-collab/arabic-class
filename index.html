@@ -501,6 +501,9 @@ Object.assign(I18N.tg,{"Ссылка устарела или уже была и�
 Object.assign(I18N.uz,{"Сообщения": "Xabarlar", "новое": "yangi", "Открыть задания": "Vazifalarni ochish", "Сообщений пока нет.": "Hozircha xabarlar yoʻq.", "Закрыть": "Yopish"});
 Object.assign(I18N.tt,{"Сообщения": "Хәбәрләр", "новое": "яңа", "Открыть задания": "Биремнәрне ачу", "Сообщений пока нет.": "Әлегә хәбәрләр юк.", "Закрыть": "Ябу"});
 Object.assign(I18N.tg,{"Сообщения": "Паёмҳо", "новое": "нав", "Открыть задания": "Кушодани вазифаҳо", "Сообщений пока нет.": "Ҳоло паём нест.", "Закрыть": "Пӯшидан"});
+Object.assign(I18N.uz,{"Ждут повторения:":"Takrorlashni kutmoqda:","Повторений нет, всё вовремя ✓":"Takrorlash yoʻq, hammasi oʻz vaqtida ✓","Много слов ждут повторения, поэтому новых слов сегодня меньше. Так слова быстрее дойдут до «выучено».":"Koʻp soʻzlar takrorlashni kutmoqda, shuning uchun bugun yangi soʻzlar kamroq. Shunda soʻzlar «yodlangan»ga tezroq yetadi.","Очки за упражнения на сегодня набраны. Ещё можно получить: норма дня +50, тренировка дня +10.":"Bugun mashqlar uchun ballar toʻplandi. Yana olish mumkin: kunlik meʼyor +50, kun mashqi +10.","Слово отмечено как знакомое. Очков за это нет, и повторять его приложение не будет.":"Soʻz tanish deb belgilandi. Buning uchun ball yoʻq va ilova uni takrorlatmaydi."});
+Object.assign(I18N.tt,{"Ждут повторения:":"Кабатлауны көтә:","Повторений нет, всё вовремя ✓":"Кабатлау юк, барысы да вакытында ✓","Много слов ждут повторения, поэтому новых слов сегодня меньше. Так слова быстрее дойдут до «выучено».":"Күп сүзләр кабатлауны көтә, шуңа күрә бүген яңа сүзләр азрак. Шулай сүзләр «өйрәнелгән»гә тизрәк җитә.","Очки за упражнения на сегодня набраны. Ещё можно получить: норма дня +50, тренировка дня +10.":"Бүгенгә күнегүләр өчен баллар җыелды. Тагын алырга мөмкин: көнлек норма +50, көн күнегүе +10.","Слово отмечено как знакомое. Очков за это нет, и повторять его приложение не будет.":"Сүз таныш дип билгеләнде. Моның өчен балл юк, һәм кушымта аны кабатлатмаячак."});
+Object.assign(I18N.tg,{"Ждут повторения:":"Интизори такрор:","Повторений нет, всё вовремя ✓":"Такрор нест, ҳама сари вақт ✓","Много слов ждут повторения, поэтому новых слов сегодня меньше. Так слова быстрее дойдут до «выучено».":"Калимаҳои зиёд интизори такроранд, барои ҳамин имрӯз калимаҳои нав камтаранд. Ҳамин тавр калимаҳо зудтар «омӯхташуда» мешаванд.","Очки за упражнения на сегодня набраны. Ещё можно получить: норма дня +50, тренировка дня +10.":"Холҳо барои машқҳо имрӯз ҷамъ шуданд. Боз гирифтан мумкин: меъёри рӯз +50, машқи рӯз +10.","Слово отмечено как знакомое. Очков за это нет, и повторять его приложение не будет.":"Калима ҳамчун шинос қайд шуд. Барои ин хол дода намешавад ва барнома онро такрор намекунонад."});
 function trS(s){const l=UL();if(l==='ru'||s==null)return s;s=String(s);if(!/[А-Яа-яЁё]/.test(s)&&!I18N[BL()]?.[s.trim()])return s;
  const d=I18N[BL()];if(!d)return s;const cv=l==='uz-Cyrl'?cyr:(x=>x);
  const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(d[core]!=null)return m[1]+cv(d[core])+m[3];
@@ -1150,15 +1153,18 @@ function makeQ(type,n,chId,ids,les){const base=pool(chId,ids);let ws=les?base.fi
   type='mix'}
  const ks=['ar2ru','ru2ar','listen'];return pickWords(ws,n).map((w,j)=>{const k=type==='mix'?ks[j%3]:type;return {k,w,o:opts(w,dp,k==='ar2ru'?'ru':'ar')}})}
 const tokFor=k=>isT()?Promise.resolve(null):sb.rpc('quiz_start',{p_key:k}).then(r=>r.error?null:r.data,()=>null);
+/* сколько очков ещё может дать этот тест сегодня (дневной лимит, повтор): чтобы не обещать «+10», которых не будет */
+function capFor(k){const q=Q;if(isT())return;sb.rpc('xp_quote',{p_key:k}).then(r=>{if(!r.error&&Q===q)q.cap=r.data},()=>{})}
+const xpPlus=()=>Q.cap==null||Q.cap>=Q.ok*10;
 function startQuiz(type,n,chId,asgId,les){if(D.words.length<4){toast('Слишком мало слов для теста');return}
- Q={list:makeQ(type,n,chId,null,les),at:0,ok:0,bad:[],asgId,ans:null,built:[],pick:null,key:asgId?'hw:'+asgId:[type,chId||'all',les||0,n].join('|')};Q.tok=tokFor(Q.key);$('ov').classList.add('show');drawQ();if(Q.list[0].k==='listen')setTimeout(()=>say(Q.list[0].w),300)}
+ Q={list:makeQ(type,n,chId,null,les),at:0,ok:0,bad:[],asgId,ans:null,built:[],pick:null,key:asgId?'hw:'+asgId:[type,chId||'all',les||0,n].join('|')};Q.tok=tokFor(Q.key);capFor(Q.key);$('ov').classList.add('show');drawQ();if(Q.list[0].k==='listen')setTimeout(()=>say(Q.list[0].w),300)}
 function drawQ(){const q=Q.list[Q.at];let body='';
  if(q.k==='ar2ru')body=`<div class="qask">Выберите перевод</div><div class="ar qbig">${A(q.w.ar)}</div><div class="opts">${q.o.map(x=>`<button class="opt" data-o="${x.id}">${esc(x.ru)}</button>`).join('')}</div>`;
  if(q.k==='ru2ar')body=`<div class="qask">Как это по-арабски?</div><div class="qru">${esc(q.w.ru)}</div><div class="opts">${q.o.map(x=>`<button class="opt ar" data-o="${x.id}">${A(x.ar)}</button>`).join('')}</div>`;
  if(q.k==='listen')body=`<div class="qask">Послушайте и выберите слово</div><div style="text-align:center;margin:10px 0 20px"><button class="play" style="width:96px;height:96px;margin:auto" data-say="w:${q.w.id}" aria-label="Слушать"><svg viewBox="0 0 24 24" fill="currentColor" style="width:40px;height:40px"><path d="M8 5v14l11-7z"/></svg></button></div><div class="opts">${q.o.map(x=>`<button class="opt ar" data-o="${x.id}">${A(x.ar)}</button>`).join('')}</div>`;
  if(q.k==='build')body=`<div class="qask">Соберите фразу по-арабски</div><div class="qru">${esc(q.l.ru)}</div><div class="built">${Q.built.map((ti,p)=>`<button class="tile" data-un="${p}">${A(q.tiles[ti])}</button>`).join('')}</div><div class="tiles">${q.tiles.map((t,ti)=>`<button class="tile ${Q.built.includes(ti)?'used':''}" data-ti="${ti}">${A(t)}</button>`).join('')}</div>`;
  let fb='';if(Q.ans!=null){const right=q.k==='build'?q.l.ar:q.k==='ar2ru'?q.w.ru:q.w.ar;
-  fb=`<div class="fbbox ${Q.ans?'g':'w'}">${Q.ans?(Q.daily||Q.gold?'Верно!':'Верно! +10 очков'):'Правильный ответ:'} ${Q.ans?'':(q.k==='ar2ru'?`<div>${esc(right)}</div>`:`<div class="ar">${A(right)}</div>`)}</div>${Q.ans&&Q.daily?.rate&&!q.rq?rateBtns():`<button class="btn" style="width:100%" data-act="next">${Q.at+1<Q.list.length?'Дальше':'Завершить'}</button>`}`}
+  fb=`<div class="fbbox ${Q.ans?'g':'w'}">${Q.ans?(Q.daily||Q.gold||!xpPlus()?'Верно!':'Верно! +10 очков'):'Правильный ответ:'} ${Q.ans?'':(q.k==='ar2ru'?`<div>${esc(right)}</div>`:`<div class="ar">${A(right)}</div>`)}</div>${Q.ans&&!Q.daily&&!Q.gold&&!xpPlus()?`<p class="mut small" style="margin:0 0 10px">${Q.cap<0?'Этот тест сегодня уже приносил очки. Повтор полезен для памяти, но очков не даёт.':'Очки за упражнения на сегодня набраны. Ещё можно получить: норма дня +50, тренировка дня +10.'}</p>`:''}${Q.ans&&Q.daily?.rate&&!q.rq?rateBtns():`<button class="btn" style="width:100%" data-act="next">${Q.at+1<Q.list.length?'Дальше':'Завершить'}</button>`}`}
  else if(q.k==='build')fb=`<button class="btn" style="width:100%" data-act="check" ${Q.built.length?'':'disabled'}>Проверить</button>`;
  $('ov').innerHTML=`<div class="qz"><div class="qtop"><button class="x" data-act="close" aria-label="Закрыть">×</button><div class="prog"><i style="width:${Q.at/Q.list.length*100}%"></i></div>${Q.daily?`<span class="small mut">${Q.daily.solo?'':Q.daily.n+'/'+Q.daily.tot+' · '}${Q.daily.title}</span>`:Q.gold?'<span class="small mut">Проверка урока</span>':''}</div>${body}<div class="fb">${fb}</div></div>`;
  if(Q.ans!=null&&q.k!=='build')document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(+b.dataset.o===q.w.id)b.classList.add('good');else if(+b.dataset.o===Q.pick)b.classList.add('wrong')})}
@@ -1200,7 +1206,8 @@ function drawF(){if(F.at>=F.list.length){$('ov').innerHTML=`<div class="qz"><div
  <div class="flash ${F.fl?'fl':''}" id="fc" role="button" tabindex="0" aria-label="Перевернуть карточку"><div class="fcin"><div class="face">${front}</div><div class="face bk">${back}</div></div></div>
  <p class="mut small" style="text-align:center;margin-top:-8px">Нажмите на карточку, чтобы перевернуть</p>
  <div class="fb row" style="justify-content:center"><button class="play" data-say="w:${w.id}" aria-label="Слушать">${PLAY}</button><button class="btn alt" data-fc="0" style="flex:1">Повторить</button><button class="btn" data-fc="1" style="flex:1">Знаю</button></div></div>`}
-async function setKnown(id,known){const p=D.prog.get(id)||{};const row={student_id:D.user.id,word_id:id,known,mistakes:p.mistakes||0,updated_at:new Date().toISOString()};D.prog.set(id,{...p,...row});
+async function setKnown(id,known){const p=D.prog.get(id)||{};
+ if(known&&!isT()){let seen=0;try{seen=+localStorage.getItem('knHint')||0;localStorage.setItem('knHint',seen+1)}catch(e){}if(seen<3)toast(trS('Слово отмечено как знакомое. Очков за это нет, и повторять его приложение не будет.'))}const row={student_id:D.user.id,word_id:id,known,mistakes:p.mistakes||0,updated_at:new Date().toISOString()};D.prog.set(id,{...p,...row});
  if(isT())return;const r=await sb.from('word_progress').upsert(row);if(r.error)fail(r.error)}
 
 /* ===== аудио учителя ===== */
@@ -1228,7 +1235,9 @@ async function reloadAll(){if(isT())await loadTeacher();else await loadStudent()
 
 /* ===== ежедневная норма новых слов ===== */
 const GOALS=[[3,'Начальный',6],[5,'Базовый',9],[7,'Продвинутый',12],[10,'Интенсивный',17]];
-const REVCAP={3:5,5:7,7:10,10:10};
+const REVCAP={3:8,5:12,7:15,10:20};
+/* если повторений накопилось много, новых слов в норме меньше: сначала закрепить старые */
+const DEBT=20;const debt=()=>dueReview(999).length;const newN=g=>debt()>DEBT?Math.max(3,Math.ceil(g/2)):g;
 const DSN={intro:'Знакомство',speak:'Произношение',practice:'Практика',review:'Повторение',final:'Итоговая проверка'};
 const pl=(n,f)=>{const a=n%10,b=n%100;return a===1&&b!==11?f[0]:(a>=2&&a<=4&&(b<10||b>=20))?f[1]:f[2]};
 const dur=d=>{const m=Math.round(d/30);return d<60?`${d} ${pl(d,['день','дня','дней'])}`:m<24?`${m} мес.`:`${(m/12).toFixed(1).replace('.',',')} года`};
@@ -1266,13 +1275,13 @@ function normCard(){if(isT())return '';
  const g=goalOf(),row=dayRow();if(!g||U.chLvl)return lvlPick(g);
  const lrn=D.words.filter(w=>isLrn(D.prog.get(w.id))).length,cnf=D.words.filter(w=>isConf(D.prog.get(w.id))).length,due=dueReview(999).length,lv=GOALS.find(x=>x[0]===g)[1];
  const head=`<div class="row" style="justify-content:space-between"><span class="tag">${lv} · ${g} ${pl(g,['слово','слова','слов'])} в день</span><button class="chip" data-act="d_chg" style="min-height:32px;padding:4px 12px;font-size:13px">Изменить уровень</button></div>`;
- const info=`<p class="mut small" style="margin:10px 0 0">Всего выучено: <b>${lrn}</b> из ${D.words.length} · на повторение сегодня: <b>${due}</b><br><span>закреплено повторением:</span> <b>${cnf}</b></p>`;
- if(row?.completed_at){const left=remaining();
+ const info=`<p class="mut small" style="margin:10px 0 0">Всего выучено: <b>${lrn}</b> из ${D.words.length} · на повторение сегодня: <b>${due}</b><br><span>закреплено повторением:</span> <b>${cnf}</b></p><p class="small" style="margin:6px 0 0">${due?`<span class="tag${due>DEBT?' late':''}"><span>Ждут повторения:</span> <b>${due}</b></span>`:'<span class="tag ok">Повторений нет, всё вовремя ✓</span>'}</p>${due>DEBT?'<p class="mut small" style="margin:6px 0 0">Много слов ждут повторения, поэтому новых слов сегодня меньше. Так слова быстрее дойдут до «выучено».</p>':''}`;
+ if(row?.completed_at){const left=remaining()&&due<=DEBT;
   return `<div class="card dn">${head}<div class="row" style="margin-top:12px"><span class="tag ok">Норма на сегодня выполнена</span></div><h3 style="margin-top:8px">Новых слов: ${row.new_ids.length} · повторено: ${row.review_ids.length}${row.accuracy!=null?` · точность ${row.accuracy}%`:''}</h3>${info}
   ${left?`<div class="row" style="margin-top:12px"><button class="btn alt" data-act="d_extra">Ещё 3 слова</button></div>`:''}</div>`}
  let nNew,nRev,steps;
  if(row){nNew=row.new_ids.length;nRev=row.review_ids.length;steps=dsList(row).map(k=>[k,!!row.steps[k]])}
- else{nNew=pickNew(g).length;nRev=dueReview(REVCAP[g]).length;steps=dsList({new_ids:Array(nNew),review_ids:Array(nRev)}).map(k=>[k,false])}
+ else{nNew=pickNew(newN(g)).length;nRev=dueReview(REVCAP[g]).length;steps=dsList({new_ids:Array(nNew),review_ids:Array(nRev)}).map(k=>[k,false])}
  if(!nNew&&!nRev)return `<div class="card dn">${head}<h3 style="margin-top:12px">Все слова учебника пройдены</h3><p class="mut small">Новых слов больше нет, и повторять пока нечего. Возвращайтесь завтра.</p></div>`;
  const done=steps.filter(s=>s[1]).length,C=2*Math.PI*34;
  return `<div class="card dn">${head}
@@ -1290,7 +1299,7 @@ async function dsOpen(extra){
  try{let c;
   if(extra){const nw=pickNew(3,dayRow()?.new_ids);if(!nw.length){toast('Новых слов больше нет');return}c={extra:true,new_ids:nw.map(w=>w.id),review_ids:[],steps:{}}}
   else{let row=dayRow();
-   if(!row){const g=goalOf(),nw=pickNew(g).map(w=>w.id),rv=dueReview(REVCAP[g]).map(w=>w.id);if(!nw.length&&!rv.length){toast('На сегодня слов нет');return}
+   if(!row){const g=goalOf(),nw=pickNew(newN(g)).map(w=>w.id),rv=dueReview(REVCAP[g]).map(w=>w.id);if(!nw.length&&!rv.length){toast('На сегодня слов нет');return}
     const r=await sb.rpc('start_day',{p_new:nw,p_review:rv});if(r.error)throw r.error;row=r.data;setRow(row)}
    c=row}
   DS={c,j:0,acc:null};$('ov').classList.add('show');dsRun()}catch(e){fail(e)}}
@@ -1558,7 +1567,7 @@ function quickPick(){const t=today(),P=id=>D.prog?.get(id),out=[],seen=new Set()
  return out}
 function startQuick(){if(D.words.length<4){toast('Слишком мало слов для теста');return}
  const ks=['ar2ru','ru2ar','listen'],ws=shuf(quickPick());
- Q={list:ws.map((w,j)=>({k:ks[j%3],w,o:opts(w,D.words,ks[j%3]==='ar2ru'?'ru':'ar')})),at:0,ok:0,bad:[],asgId:null,ans:null,built:[],pick:null,quick:true,tok:tokFor('quick')};
+ Q={list:ws.map((w,j)=>({k:ks[j%3],w,o:opts(w,D.words,ks[j%3]==='ar2ru'?'ru':'ar')})),at:0,ok:0,bad:[],asgId:null,ans:null,built:[],pick:null,quick:true,tok:tokFor('quick')};capFor('quick');
  $('ov').classList.add('show');drawQ();if(Q.list[0].k==='listen')setTimeout(()=>say(Q.list[0].w),300)}
 async function quickDone(q){const n=q.list.length,sc=Math.round(q.ok/n*100),bad=q.bad;
  $('ov').innerHTML=`<div class="qz"><div class="loading">Сохраняем результат…</div></div>`;
