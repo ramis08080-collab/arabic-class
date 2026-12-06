@@ -1545,7 +1545,8 @@ function examResults(e){const at=D.att.filter(a=>a.exam_id===e.id),by=new Map(at
  <p class="mut">${dt(e.opens_at)} — ${dt(e.closes_at)} · ${e.time_limit_min} мин · глав: ${e.chapter_ids.length} · вопросов: слова ${e.n_words}, диалог ${e.n_dialog}, грамматика ${e.n_grammar}</p><p class="mut small">${e.show_results?'Ученики увидят свой результат после закрытия.':'Результат видите только вы.'}</p>${PC?`<p class="mut"><span>Проходной балл:</span> ${e.pass_pct}%${e.pass_part_pct?` · <span>в каждой части не ниже</span> ${e.pass_part_pct}%`:''}${at.some(a=>a.finished_at)?` · <b>${at.filter(a=>a.finished_at&&passOf(a)).length}</b> <span>из</span> ${at.filter(a=>a.finished_at).length} <span>сдали</span>`:''}</p>`:''}
  <div class="scroll"><table><thead><tr><th>Ученик</th><th class="n">Слова</th><th class="n">Диалог</th><th class="n">Грамматика</th><th class="n">Итого</th>${PC?'<th class="n">Итог</th>':''}<th class="n hide-s">Время</th></tr></thead><tbody>${rows||`<tr><td colspan="${PC+6}" class="mut">В группе нет учеников</td></tr>`}</tbody></table></div>
  ${top.length?`<h2>Где ошибались в грамматике</h2><div class="list">${top.map(x=>`<div class="item"><div class="grow">${esc(x.q.question)}<div class="small mut">Верно: ${hasAr(x.q.options[x.q.correct])?`<span class="ar">${esc(x.q.options[x.q.correct])}</span>`:esc(x.q.options[x.q.correct])}</div></div><span class="tag late">${x.c} из ${x.t}</span></div>`).join('')}</div>`:''}
- <div class="row" style="margin-top:20px"><button class="btn del" data-act="z_exdel" data-id="${e.id}">Удалить экзамен</button></div>`}
+ <div class="row" style="margin-top:20px">${Date.parse(e.closes_at)>Date.now()?`<button class="btn alt" data-act="z_exclose" data-id="${e.id}">Закрыть экзамен сейчас</button>`:''}<button class="btn del" data-act="z_exdel" data-id="${e.id}">Удалить экзамен</button></div>
+ ${Date.parse(e.closes_at)>Date.now()?`<p class="mut small">После закрытия новые ученики начать экзамен не смогут${e.show_results?', а сдавшие сразу увидят свой результат':''}. Кто уже начал, успеет закончить.</p>`:''}`}
 
 /* --- банк вопросов по грамматике (учитель, раздел «Материал») --- */
 function gqSection(c){const qs=D.gq.filter(q=>q.chapter_id===c.id),rv=qs.filter(q=>q.reviewed).length,L='АБВГД';
@@ -1642,6 +1643,9 @@ async function zAct(a,d,t){
  else if(a==='z_exam_next'){if(!E||E.ans[E.at]==null)return;if(E.at+1<E.qs.length){E.at++;zExamDraw()}else await zExamSubmit(false)}
  else if(a==='z_exopen'){U.openEx=d.id;render();window.scrollTo(0,0)}
  else if(a==='z_exback'){U.openEx=null;render()}
+ else if(a==='z_exclose'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Точно закрыть экзамен сейчас?';return}
+  const r=await sb.from('exams').update({closes_at:new Date().toISOString()}).eq('id',t.dataset.id).select().single();if(r.error)throw r.error;
+  const i=D.exams.findIndex(x=>x.id===r.data.id);if(i>=0)D.exams[i]=r.data;toast('Экзамен закрыт');render()}
  else if(a==='z_exdel'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Точно удалить? Результаты учеников тоже удалятся';return}
   const r=await sb.from('exams').delete().eq('id',d.id);if(r.error)throw r.error;D.exams=D.exams.filter(x=>x.id!==d.id);D.att=D.att.filter(x=>x.exam_id!==d.id);U.openEx=null;toast('Экзамен удалён');render()}
  else if(a==='z_gqsave')await gqSave();
