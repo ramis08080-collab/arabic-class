@@ -1,5 +1,5 @@
 /* Класс арабского — service worker: приложение и уже загруженные данные работают без интернета */
-const V='v27';
+const V='v28';
 const SHELL='shell-'+V, STATIC='static-'+V, API='api-'+V, MEDIA='media-'+V;
 const PRE=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
