@@ -855,9 +855,17 @@ function livePos(){const box=$('live');if(box.hidden)return;const n=$('nav'),fix
 function liveVis(){const box=$('live');if(!box)return;
  const on=U.tab==='live'&&!!D.user&&!!D.me&&!U.recovery&&!needName()&&(isT()||!!D.group);
  if(on&&!liveFrame){liveFrame=document.createElement('iframe');liveFrame.title='Видеокласс';
-  liveFrame.allow=PLAT()==='ios'?'camera; microphone; autoplay':'camera; microphone; display-capture; autoplay; fullscreen';liveFrame.src=LIVE_URL+'/';box.appendChild(liveFrame)}
- box.hidden=!on;$('app').hidden=on;document.body.classList.toggle('live-on',on);if(on)setTimeout(livePos,0)}
-function liveClose(){if(liveFrame){liveFrame.remove();liveFrame=null}const box=$('live');if(box)box.hidden=true;$('app').hidden=false}
+  liveFrame.allow=PLAT()==='ios'?'camera; microphone; autoplay; screen-wake-lock':'camera; microphone; display-capture; autoplay; fullscreen; screen-wake-lock';liveFrame.src=LIVE_URL+'/';box.appendChild(liveFrame)}
+ box.hidden=!on;$('app').hidden=on;document.body.classList.toggle('live-on',on);liveAwake(on);if(on)setTimeout(livePos,0)}
+function liveClose(){if(liveFrame){liveFrame.remove();liveFrame=null}const box=$('live');if(box)box.hidden=true;$('app').hidden=false;liveAwake(false)}
+/* пока идёт эфир, экран телефона не гаснет: иначе система усыпляет страницу и эфир обрывается */
+let liveWL=null,liveAw=false;
+async function liveAwake(on,force){
+ if(on===liveAw&&!force)return;liveAw=on;
+ try{const KA=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.KeepAwake;if(KA){if(on)await KA.keepAwake();else await KA.allowSleep()}}catch(e){}
+ try{if(on){if(!liveWL&&navigator.wakeLock){liveWL=await navigator.wakeLock.request('screen');liveWL.addEventListener('release',()=>{liveWL=null})}}
+  else if(liveWL){const w=liveWL;liveWL=null;await w.release()}}catch(e){liveWL=null}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&liveAw)liveAwake(true,true)});
 addEventListener('resize',livePos);addEventListener('orientationchange',()=>{setTimeout(livePos,150);setTimeout(livePos,600)});
 
 /* ===== экраны ===== */
