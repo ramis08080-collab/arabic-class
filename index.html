@@ -1156,10 +1156,12 @@ function pickWords(ws,n){const p=ws.map(w=>({w,wt:1+(D.prog.get(w.id)?.mistakes|
  while(out.length<n&&p.length){let t=p.reduce((a,x)=>a+x.wt,0),r=Math.random()*t;let k=p.findIndex(x=>(r-=x.wt)<0);if(k<0)k=p.length-1;out.push(p[k].w);p.splice(k,1)}return out}
 const opts=(w,ws,key)=>shuf([w,...shuf(ws.filter(x=>x.id!==w.id&&x[key]!==w[key])).slice(0,3)]);
 function makeQ(type,n,chId,ids,les){const base=pool(chId,ids);let ws=les?base.filter(w=>LN(w)===les):base;const dp=ws.length>=4?ws:base.length>=4?base:D.words;if(!ws.length)ws=base.length?base:D.words;
- if(type==='build'){const ls=(chId?chLines(chId):D.lines).filter(l=>!les||LN(l)===les).filter((l,i,a)=>a.findIndex(x=>x.ar===l.ar)===i&&l.ar.trim().split(/\s+/).length>1);
-  if(ls.length){const all=D.lines.flatMap(x=>x.ar.trim().split(/\s+/));return shuf(ls).slice(0,n).map(l=>{const t=l.ar.trim().split(/\s+/);const extra=shuf(all.filter(w=>!t.includes(w))).slice(0,2);return {k:'build',l,t,tiles:shuf([...t,...extra])}})}
+ if(type==='build'){const ls=(chId?chLines(chId):D.lines).filter(l=>!les||LN(l)===les).filter((l,i,a)=>a.findIndex(x=>x.ar===l.ar)===i&&bTok(l.ar).length>1);
+  if(ls.length){const all=D.lines.flatMap(x=>bTok(x.ar));return shuf(ls).slice(0,n).map(l=>{const t=bTok(l.ar);const extra=shuf(all.filter(w=>!t.includes(w))).slice(0,2);return {k:'build',l,t,tiles:shuf([...t,...extra])}})}
   type='mix'}
  const ks=['ar2ru','ru2ar','listen'];return pickWords(ws,n).map((w,j)=>{const k=type==='mix'?ks[j%3]:type;return {k,w,o:opts(w,dp,k==='ar2ru'?'ru':'ar')}})}
+/* «Собери фразу»: плитки без знаков препинания (иначе одинаковые слова «بَيْتٍ.» и «بَيْتٍ؟» путают), сравнение тоже без них */
+const bTok=s=>String(s||'').replace(/[.,!?:;،؛؟«»"()\[\]…–—-]/g,' ').trim().split(/\s+/).filter(Boolean);
 const tokFor=k=>isT()?Promise.resolve(null):sb.rpc('quiz_start',{p_key:k}).then(r=>r.error?null:r.data,()=>null);
 /* сколько очков ещё может дать этот тест сегодня (дневной лимит, повтор): чтобы не обещать «+10», которых не будет */
 function capFor(k){const q=Q;if(isT())return;sb.rpc('xp_quote',{p_key:k}).then(r=>{if(!r.error&&Q===q)q.cap=r.data},()=>{})}
