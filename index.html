@@ -145,6 +145,8 @@ td input{min-height:38px;padding:6px 8px}
 .tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;direction:rtl}
 .tile{font-family:Amiri,serif;font-size:24px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 14px;min-height:48px}
 .tile.used{visibility:hidden}
+.tile.ok{background:color-mix(in srgb,var(--ok) 22%,var(--card));border:2px solid var(--ok)}
+.tile.bad{background:color-mix(in srgb,var(--bad) 22%,var(--card));border:2px solid var(--bad)}
 .fb{margin-top:auto;padding-top:18px}
 .fbbox{border-radius:16px;padding:14px 16px;margin-bottom:12px;font-weight:700}
 .fbbox.g{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
@@ -511,6 +513,9 @@ Object.assign(I18N.tt,{"Экзамен завершён":"Имтихан тәм�
 Object.assign(I18N.tg,{"Экзамен завершён":"Имтиҳон анҷом ёфт","Экзамен сдан":"Имтиҳон супорида шуд","Экзамен пока не сдан":"Имтиҳон ҳоло супорида нашуд","Результат экзамена":"Натиҷаи имтиҳон","Итого:":"Ҳамагӣ:","Слова":"Калимаҳо","Диалог":"Муколама","Грамматика":"Грамматика","Поздравляем! Вы можете переходить к следующему тому.":"Табрик! Шумо метавонед ба ҷилди навбатӣ гузаред.","Продолжайте заниматься с повторениями, и попробуем ещё раз.":"Бо такрор машқро идома диҳед, ва боз кӯшиш мекунем.","Больше всего стоит повторить:":"Аз ҳама бештар такрор кардан лозим:","Результат появится здесь после закрытия экзамена:":"Натиҷа пас аз пӯшидани имтиҳон дар ин ҷо пайдо мешавад:","Подсказок нет, правильные ответы не показываются. Результат вы увидите после закрытия экзамена, очки не начисляются.":"Ёрӣ нест, ҷавобҳои дуруст нишон дода намешаванд. Натиҷаро пас аз пӯшидани имтиҳон мебинед, хол дода намешавад."});
 Object.assign(I18N.uz,{"Поздравляем! Вы освоили пройденные главы и можете двигаться дальше.":"Tabriklaymiz! Oʻtilgan boblarni oʻzlashtirdingiz va oldinga harakat qilishingiz mumkin."});Object.assign(I18N.tt,{"Поздравляем! Вы освоили пройденные главы и можете двигаться дальше.":"Котлыйбыз! Сез үткән бүлекләрне үзләштердегез һәм алга бара аласыз."});Object.assign(I18N.tg,{"Поздравляем! Вы освоили пройденные главы и можете двигаться дальше.":"Табрик! Шумо бобҳои гузаштаро аз худ кардед ва метавонед пеш равед."});
 Object.assign(I18N.uz,{"Посмотреть мои ошибки":"Xatolarimni koʻrish","Мои ошибки":"Mening xatolarim","Ваш ответ:":"Sizning javobingiz:","Правильно:":"Toʻgʻri:","нет ответа":"javob yoʻq","Ошибок нет.":"Xato yoʻq."});Object.assign(I18N.tt,{"Посмотреть мои ошибки":"Хаталарымны карау","Мои ошибки":"Минем хаталарым","Ваш ответ:":"Сезнең җавап:","Правильно:":"Дөрес:","нет ответа":"җавап юк","Ошибок нет.":"Хата юк."});Object.assign(I18N.tg,{"Посмотреть мои ошибки":"Дидани хатоҳои ман","Мои ошибки":"Хатоҳои ман","Ваш ответ:":"Ҷавоби шумо:","Правильно:":"Дуруст:","нет ответа":"ҷавоб нест","Ошибок нет.":"Хато нест."});
+Object.assign(I18N.uz,{"часть":"qism","Неверных плиток:":"Notoʻgʻri plitkalar:","Они отмечены красным. Исправьте их и нажмите «Проверить».":"Ular qizil bilan belgilangan. Ularni tuzating va «Tekshirish»ni bosing.","Подсказка, правильно:":"Yordam, toʻgʻrisi:","Соберите так же, чтобы перейти дальше.":"Davom etish uchun xuddi shunday yigʻing.","Исправлено. Засчитано как ошибка, правильно:":"Tuzatildi. Xato deb hisoblandi, toʻgʻrisi:"});
+Object.assign(I18N.tt,{"часть":"өлеш","Неверных плиток:":"Дөрес булмаган плиткалар:","Они отмечены красным. Исправьте их и нажмите «Проверить».":"Алар кызыл белән билгеләнгән. Аларны төзәтегез һәм «Тикшерергә» төймәсенә басыгыз.","Подсказка, правильно:":"Ярдәм, дөресе:","Соберите так же, чтобы перейти дальше.":"Алга бару өчен шулай ук җыегыз.","Исправлено. Засчитано как ошибка, правильно:":"Төзәтелде. Хата дип саналды, дөресе:"});
+Object.assign(I18N.tg,{"часть":"қисм","Неверных плиток:":"Плиткаҳои нодуруст:","Они отмечены красным. Исправьте их и нажмите «Проверить».":"Онҳо бо сурх қайд шудаанд. Онҳоро ислоҳ кунед ва «Санҷидан»-ро пахш кунед.","Подсказка, правильно:":"Ёрӣ, дуруст:","Соберите так же, чтобы перейти дальше.":"Барои гузаштан ҳамин тавр ҷамъ кунед.","Исправлено. Засчитано как ошибка, правильно:":"Ислоҳ шуд. Ҳамчун хато ҳисоб шуд, дуруст:"});
 function trS(s){const l=UL();if(l==='ru'||s==null)return s;s=String(s);if(!/[А-Яа-яЁё]/.test(s)&&!I18N[BL()]?.[s.trim()])return s;
  const d=I18N[BL()];if(!d)return s;const cv=l==='uz-Cyrl'?cyr:(x=>x);
  const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(d[core]!=null)return m[1]+cv(d[core])+m[3];
@@ -1157,10 +1162,23 @@ function pickWords(ws,n){const p=ws.map(w=>({w,wt:1+(D.prog.get(w.id)?.mistakes|
 const opts=(w,ws,key)=>shuf([w,...shuf(ws.filter(x=>x.id!==w.id&&x[key]!==w[key])).slice(0,3)]);
 function makeQ(type,n,chId,ids,les){const base=pool(chId,ids);let ws=les?base.filter(w=>LN(w)===les):base;const dp=ws.length>=4?ws:base.length>=4?base:D.words;if(!ws.length)ws=base.length?base:D.words;
  if(type==='build'){const ls=(chId?chLines(chId):D.lines).filter(l=>!les||LN(l)===les).filter((l,i,a)=>a.findIndex(x=>x.ar===l.ar)===i&&bTok(l.ar).length>1);
-  if(ls.length){const all=D.lines.flatMap(x=>bTok(x.ar));return shuf(ls).slice(0,n).map(l=>{const t=bTok(l.ar);const extra=shuf(all.filter(w=>!t.includes(w))).slice(0,2);return {k:'build',l,t,tiles:shuf([...t,...extra])}})}
+  if(ls.length){const out=[];for(const l of shuf(ls)){if(out.length>=n)break;const parts=bSplit(l),src=chLines(l.chapter_id).flatMap(x=>x.ar.trim().split(/\s+/)),vol=(D.chapters.find(c=>c.id===l.chapter_id)||{}).book||1;
+   parts.forEach((pt,pi)=>{if(out.length>=n)return;const raw=l.ar.trim().split(/\s+/).slice(pt.s,pt.e),t=raw.map(bW).filter(Boolean),seen=new Set(t);
+    const extra=shuf(src.filter(w=>{const k=bW(w);if(!k||seen.has(k))return false;seen.add(k);return true})).slice(0,vol>1?3:1);
+    out.push({k:'build',l,t,s:pt.s,e:pt.e,ru:pt.ru,pi,np:parts.length,tiles:shuf([...raw,...extra])})})}
+   return out}
   type='mix'}
  const ks=['ar2ru','ru2ar','listen'];return pickWords(ws,n).map((w,j)=>{const k=type==='mix'?ks[j%3]:type;return {k,w,o:opts(w,dp,k==='ar2ru'?'ru':'ar')}})}
-/* «Собери фразу»: плитки без знаков препинания (иначе одинаковые слова «بَيْتٍ.» и «بَيْتٍ؟» путают), сравнение тоже без них */
+/* «Собери фразу»: знаки остаются на плитках как подсказка, но проверяются только слова (одинаковые «بَيْتٍ.» и «بَيْتٍ؟» не дают ошибку) */
+const bW=w=>String(w||'').replace(/[.,!?:;،؛؟«»"()\[\]…–—-]/g,'');
+/* длинная реплика (больше 16 слов) делится на части по предложениям, если предложения перевода совпадают по числу с арабскими */
+function bSplit(l){const raw=l.ar.trim().split(/\s+/),n=raw.length,whole=[{s:0,e:n,ru:l.ru}];if(n<=16)return whole;
+ const se=[];let st=0;raw.forEach((w,i)=>{if(/[.؟!]$/.test(w)||i===n-1){se.push([st,i+1]);st=i+1}});
+ const rs=String(l.ru||'').trim().split(/(?<=[.?!…])\s+/).filter(Boolean);
+ if(se.length<2||rs.length!==se.length)return whole;
+ const parts=[];let cur=null;se.forEach((x,i)=>{const len=x[1]-x[0];if(cur&&cur.e-cur.s+len<=17){cur.e=x[1];cur.ru+=' '+rs[i]}else{cur={s:x[0],e:x[1],ru:rs[i]};parts.push(cur)}});
+ const last=parts[parts.length-1];if(parts.length>1&&last.e-last.s<5){const pr=parts[parts.length-2];pr.e=last.e;pr.ru+=' '+last.ru;parts.pop()}
+ return parts}
 const bTok=s=>String(s||'').replace(/[.,!?:;،؛؟«»"()\[\]…–—-]/g,' ').trim().split(/\s+/).filter(Boolean);
 const tokFor=k=>isT()?Promise.resolve(null):sb.rpc('quiz_start',{p_key:k}).then(r=>r.error?null:r.data,()=>null);
 /* сколько очков ещё может дать этот тест сегодня (дневной лимит, повтор): чтобы не обещать «+10», которых не будет */
@@ -1172,14 +1190,14 @@ function drawQ(){const q=Q.list[Q.at];let body='';
  if(q.k==='ar2ru')body=`<div class="qask">Выберите перевод</div><div class="ar qbig">${A(q.w.ar)}</div><div class="opts">${q.o.map(x=>`<button class="opt" data-o="${x.id}">${esc(x.ru)}</button>`).join('')}</div>`;
  if(q.k==='ru2ar')body=`<div class="qask">Как это по-арабски?</div><div class="qru">${esc(q.w.ru)}</div><div class="opts">${q.o.map(x=>`<button class="opt ar" data-o="${x.id}">${A(x.ar)}</button>`).join('')}</div>`;
  if(q.k==='listen')body=`<div class="qask">Послушайте и выберите слово</div><div style="text-align:center;margin:10px 0 20px"><button class="play" style="width:96px;height:96px;margin:auto" data-say="w:${q.w.id}" aria-label="Слушать"><svg viewBox="0 0 24 24" fill="currentColor" style="width:40px;height:40px"><path d="M8 5v14l11-7z"/></svg></button></div><div class="opts">${q.o.map(x=>`<button class="opt ar" data-o="${x.id}">${A(x.ar)}</button>`).join('')}</div>`;
- if(q.k==='build')body=`<div class="qask">Соберите фразу по-арабски</div><div class="qru">${esc(q.l.ru)}</div><div class="built">${Q.built.map((ti,p)=>`<button class="tile" data-un="${p}">${A(q.tiles[ti])}</button>`).join('')}</div><div class="tiles">${q.tiles.map((t,ti)=>`<button class="tile ${Q.built.includes(ti)?'used':''}" data-ti="${ti}">${A(t)}</button>`).join('')}</div>`;
- let fb='';if(Q.ans!=null){const right=q.k==='build'?q.l.ar:q.k==='ar2ru'?q.w.ru:q.w.ar;
-  fb=`<div class="fbbox ${Q.ans?'g':'w'}">${Q.ans?(Q.daily||Q.gold||!xpPlus()?'Верно!':'Верно! +10 очков'):'Правильный ответ:'} ${Q.ans?'':(q.k==='ar2ru'?`<div>${esc(right)}</div>`:`<div class="ar">${A(right)}</div>`)}</div>${Q.ans&&!Q.daily&&!Q.gold&&!xpPlus()?`<p class="mut small" style="margin:0 0 10px">${Q.cap<0?'Этот тест сегодня уже приносил очки. Повтор полезен для памяти, но очков не даёт.':'Очки за упражнения на сегодня набраны. Ещё можно получить: норма дня +50, тренировка дня +10.'}</p>`:''}${Q.ans&&Q.daily?.rate&&!q.rq?rateBtns():`<button class="btn" style="width:100%" data-act="next">${Q.at+1<Q.list.length?'Дальше':'Завершить'}</button>`}`}
- else if(q.k==='build')fb=`<button class="btn" style="width:100%" data-act="check" ${Q.built.length?'':'disabled'}>Проверить</button>`;
+ if(q.k==='build')body=`<div class="qask">Соберите фразу по-арабски${q.np>1?` · <span>часть</span> ${q.pi+1}/${q.np}`:''}</div><div class="qru">${esc(q.ru||q.l.ru)}</div><div class="built">${Q.built.map((ti,p)=>`<button class="tile${Q.bm&&Q.bm[p]!=null?(Q.bm[p]?' ok':' bad'):''}" data-un="${p}">${A(q.tiles[ti])}</button>`).join('')}</div><div class="tiles">${q.tiles.map((t,ti)=>`<button class="tile ${Q.built.includes(ti)?'used':''}" data-ti="${ti}">${A(t)}</button>`).join('')}</div>`;
+ let fb='';if(Q.ans!=null){const right=q.k==='build'?q.l.ar.trim().split(/\s+/).slice(q.s||0,q.e).join(' '):q.k==='ar2ru'?q.w.ru:q.w.ar;
+  fb=`<div class="fbbox ${Q.ans?'g':'w'}">${Q.ans?(Q.daily||Q.gold||!xpPlus()?'Верно!':'Верно! +10 очков'):q.k==='build'&&Q.fixed?'Исправлено. Засчитано как ошибка, правильно:':'Правильный ответ:'} ${Q.ans?'':(q.k==='ar2ru'?`<div>${esc(right)}</div>`:`<div class="ar">${A(right)}</div>`)}</div>${Q.ans&&!Q.daily&&!Q.gold&&!xpPlus()?`<p class="mut small" style="margin:0 0 10px">${Q.cap<0?'Этот тест сегодня уже приносил очки. Повтор полезен для памяти, но очков не даёт.':'Очки за упражнения на сегодня набраны. Ещё можно получить: норма дня +50, тренировка дня +10.'}</p>`:''}${Q.ans&&Q.daily?.rate&&!q.rq?rateBtns():`<button class="btn" style="width:100%" data-act="next">${Q.at+1<Q.list.length?'Дальше':'Завершить'}</button>`}`}
+ else if(q.k==='build')fb=`${Q.bmsg?`<div class="fbbox w" style="font-weight:600">${Q.bmsg}</div>`:''}<button class="btn" style="width:100%" data-act="check" ${Q.built.length?'':'disabled'}>Проверить</button>`;
  $('ov').innerHTML=`<div class="qz"><div class="qtop"><button class="x" data-act="close" aria-label="Закрыть">×</button><div class="prog"><i style="width:${Q.at/Q.list.length*100}%"></i></div>${Q.daily?`<span class="small mut">${Q.daily.solo?'':Q.daily.n+'/'+Q.daily.tot+' · '}${Q.daily.title}</span>`:Q.gold?'<span class="small mut">Проверка урока</span>':''}</div>${body}<div class="fb">${fb}</div></div>`;
  if(Q.ans!=null&&q.k!=='build')document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(+b.dataset.o===q.w.id)b.classList.add('good');else if(+b.dataset.o===Q.pick)b.classList.add('wrong')})}
 function answer(good){const q=Q.list[Q.at];Q.ans=good;if(good)Q.ok++;else Q.bad.push(q);
- if(!Q.daily){Q.log=Q.log||[];if(q.k==='build')Q.log.push({l:q.l.id,a:Q.built.map(ti=>q.tiles[ti]).join(' ')});else Q.log.push({w:q.w.id,p:Q.pick,o:q.o.map(x=>x.id)})}
+ if(!Q.daily){Q.log=Q.log||[];if(q.k==='build')Q.log.push({l:q.l.id,a:Q.bfirst??Q.built.map(ti=>q.tiles[ti]).join(' '),...(q.np>1?{s:q.s,e:q.e}:{})});else Q.log.push({w:q.w.id,p:Q.pick,o:q.o.map(x=>x.id)})}
  if(Q.daily){if(!q.rq)Q.res.set(q.w.id,good);if(!good&&(q.rq||0)<2)Q.list.push({...q,o:shuf(q.o),rq:(q.rq||0)+1})}
  drawQ();if(q.k==='build')say({ar:q.l.ar,audio_url:q.l.audio_url});else if(q.k==='ar2ru')say(q.w)}
 async function finish(){if(Q&&Q.gold){await goldDone(Q);return}
@@ -1378,7 +1396,7 @@ async function dsRunMark(){try{await dsMark(DS.k);dsRun()}catch(e){fail(e);dsRet
 
 /* ===== v2: самооценка, рекомендация, тренировка, золотые уроки, экзамен, банк вопросов ===== */
 const rateBtns=()=>`<p class="small mut" style="text-align:center;margin:0 0 8px">Насколько легко вспомнили слово? От этого зависит, когда оно вернётся</p><div class="rates"><button class="rt h" data-act="z_rate" data-r="1">Трудно</button><button class="rt n" data-act="z_rate" data-r="2">Нормально</button><button class="rt e" data-act="z_rate" data-r="3">Легко</button></div>`;
-async function qNext(){Q.at++;Q.ans=null;Q.built=[];Q.pick=null;if(Q.at>=Q.list.length)await finish();else{drawQ();const q=Q.list[Q.at];if(q.k==='listen')say(q.w)}}
+async function qNext(){Q.at++;Q.ans=null;Q.built=[];Q.pick=null;Q.bm=null;Q.bmsg='';Q.bfirst=null;Q.bok=null;Q.btries=0;Q.fixed=false;if(Q.at>=Q.list.length)await finish();else{drawQ();const q=Q.list[Q.at];if(q.k==='listen')say(q.w)}}
 const hasAr=s=>/[؀-ۿ]/.test(s||'');
 const dt=iso=>BL()==='uz'?uzD(new Date(iso),1):new Date(iso).toLocaleString(LOC(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const localDay=iso=>new Date(iso).toLocaleDateString('sv-SE',{timeZone:D.me?.tz||'Europe/Moscow'});
@@ -1695,8 +1713,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.fc!=null){const w=F.list[F.at];if(d.fc==='1')F.kn++;setKnown(w.id,d.fc==='1');F.at++;F.fl=false;drawF();return}
  if(d.zo!=null&&E){E.ans[E.at]=+d.zo;zExamDraw();return}
  if(d.o!=null&&Q&&Q.ans==null){Q.pick=+d.o;answer(+d.o===Q.list[Q.at].w.id);return}
- if(d.ti!=null&&Q&&Q.ans==null){Q.built.push(+d.ti);drawQ();return}
- if(d.un!=null&&Q&&Q.ans==null){Q.built.splice(+d.un,1);drawQ();return}
+ if(d.ti!=null&&Q&&Q.ans==null){Q.built.push(+d.ti);if(Q.bm)Q.bm.push(null);drawQ();return}
+ if(d.un!=null&&Q&&Q.ans==null){Q.built.splice(+d.un,1);if(Q.bm)Q.bm.splice(+d.un,1);drawQ();return}
  if(d.filter){U.filter=d.filter;render();return}
  if(d.known!=null){const id=+d.known;await setKnown(id,!D.prog.get(id)?.known);render();return}
  if(d.rec){toggleRec(t,d.rec);return}
@@ -1723,7 +1741,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   const r=await sb.rpc('written_review',{p_sub:d.id,p_status:d.st,p_comment:c});if(r.error)throw r.error;const i=D.wsubs.findIndex(x=>x.id===d.id);if(i>=0)D.wsubs[i]=r.data;toast(d.st==='checked'?'Принято':'Отправлено на доработку');render()}
  else if(a==='wall'){const todo=D.wsubs.filter(x=>x.assignment_id===d.id&&x.status==='accepted');for(const w of todo){const r=await sb.rpc('written_review',{p_sub:w.id,p_status:'checked',p_comment:null});if(r.error)throw r.error;const i=D.wsubs.findIndex(x=>x.id===w.id);if(i>=0)D.wsubs[i]=r.data}toast('Принято работ: '+todo.length);render()}
  else if(a==='cards')startCards(d.ch?+d.ch:null,+d.les||0);
- else if(a==='check'){const q=Q.list[Q.at];answer(Q.built.map(ti=>q.tiles[ti]).join(' ')===q.t.join(' '))}
+ else if(a==='check'){const q=Q.list[Q.at],got=Q.built.map(ti=>bW(q.tiles[ti])),m=got.map((w,k)=>w===q.t[k]),ok=got.length===q.t.length&&m.every(Boolean);
+  if(Q.bfirst==null){Q.bfirst=Q.built.map(ti=>q.tiles[ti]).join(' ');Q.bok=ok}
+  if(ok){Q.fixed=!Q.bok;Q.bm=null;Q.bmsg='';answer(Q.bok)}
+  else{Q.btries=(Q.btries||0)+1;Q.bm=m;const bad=m.filter(x=>!x).length+Math.max(0,q.t.length-got.length);
+   Q.bmsg=`<span>Неверных плиток:</span> ${bad}. `+(Q.btries<2?'<span>Они отмечены красным. Исправьте их и нажмите «Проверить».</span>':`<span>Подсказка, правильно:</span><div class="ar" style="margin:6px 0">${A(q.l.ar.trim().split(/\s+/).slice(q.s||0,q.e).join(' '))}</div><span>Соберите так же, чтобы перейти дальше.</span>`);drawQ()}}
  else if(a==='next')await qNext();
  else if(a==='close'){if(WH){WH.files.forEach(f=>URL.revokeObjectURL(f.url));WH=null}$('ov').classList.remove('show');$('ov').innerHTML='';Q=null;F=null;DS=null;E=null;if(ETM){clearInterval(ETM);ETM=null}if(DREC){try{DREC.stop()}catch(e){}}try{speechSynthesis.cancel()}catch(e){}render();if(D.group&&!isT()){D.board={[U.board]:D.board?.[U.board]};await loadBoard(U.board);render()}}
  else if(a==='copy'){const txt=`Ассаляму алейкум! Приложение для уроков арабского: ${SITE_URL()}\nЗарегистрируйтесь и введите код группы: ${d.v}`;try{await navigator.clipboard.writeText(txt);toast('Приглашение скопировано')}catch(e){toast('Код: '+d.v)}}
