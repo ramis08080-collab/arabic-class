@@ -578,7 +578,9 @@ async function loadContent(){
  const pg=async(t)=>{let all=[],from=0;for(;;){const r=await sb.from(t).select('*').order('sort').order('id').range(from,from+999);if(r.error)return r;all=all.concat(r.data);if(r.data.length<1000)return{data:all,error:null};from+=1000}};
  const [c,w,l]=await Promise.all([sb.from('chapters').select('*').order('book').order('number'),pg('words'),pg('dialog_lines')]);
  if(c.error)throw c.error;if(w.error)throw w.error;if(l.error)throw l.error;
- D.chapters=c.data;D.words=w.data;D.lines=l.data;if(!U.ch&&D.chapters[0])U.ch=D.chapters[0].id;if(!U.matCh&&D.chapters[0])U.matCh=D.chapters[0].id}
+ D.chapters=c.data;D.words=w.data;D.lines=l.data;
+ sb.from('line_parts').select('*').then(r=>{D.lparts=new Map();if(!r.error)for(const p of r.data.sort((a,b)=>a.idx-b.idx)){if(!D.lparts.has(p.line_id))D.lparts.set(p.line_id,[]);D.lparts.get(p.line_id).push(p)}},()=>{});
+ if(!U.ch&&D.chapters[0])U.ch=D.chapters[0].id;if(!U.matCh&&D.chapters[0])U.matCh=D.chapters[0].id}
 
 /* ===== темы оформления: цвет + режим; хранятся на устройстве и в профиле ===== */
 const THEMES=[['indigo','Индиго','#2f2a9e','#ffbf2e','#2f2a9e','#231e78'],['emerald','Изумруд','#0f6e56','#e8b84a','#0f6e56','#0a4a3b'],['sand','Песок','#993c1d','#f2c14e','#a8461f','#5e2610'],['sea','Синева','#185fa5','#ffbf2e','#185fa5','#0c3c6a'],['garnet','Гранат','#8e2a4b','#f0b84a','#8e2a4b','#5a1730'],['night','Ночь и золото','#1f2433','#e3b94a','#1f2433','#141824']];
@@ -1176,7 +1178,9 @@ function makeQ(type,n,chId,ids,les){const base=pool(chId,ids);let ws=les?base.fi
 /* «Собери фразу»: знаки остаются на плитках как подсказка, но проверяются только слова (одинаковые «بَيْتٍ.» и «بَيْتٍ؟» не дают ошибку) */
 const bW=w=>String(w||'').replace(/[.,!?:;،؛؟«»"()\[\]…–—-]/g,'');
 /* длинная реплика (больше 16 слов) делится на части по предложениям, если предложения перевода совпадают по числу с арабскими */
-function bSplit(l){const raw=l.ar.trim().split(/\s+/),n=raw.length,whole=[{s:0,e:n,ru:l.ru}];if(n<=16)return whole;
+function bSplit(l){const lp=D.lparts&&D.lparts.get(l.id);
+ if(lp&&lp.length){const b=BL(),on=!(D.me&&isT()),cv=UL()==='uz-Cyrl'?cyr:(x=>x);return lp.map(p=>({s:p.s,e:p.e,ru:on&&b!=='ru'&&p[b]?cv(p[b]):p.ru}))}
+ const raw=l.ar.trim().split(/\s+/),n=raw.length,whole=[{s:0,e:n,ru:l.ru}];if(n<=16)return whole;
  const se=[];let st=0;raw.forEach((w,i)=>{if(/[.؟!]$/.test(w)||i===n-1){se.push([st,i+1]);st=i+1}});
  const rs=String(l.ru||'').trim().split(/(?<=[.?!…])\s+/).filter(Boolean);
  if(se.length<2||rs.length!==se.length)return whole;
