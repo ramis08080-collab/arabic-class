@@ -1162,10 +1162,14 @@ function pickWords(ws,n){const p=ws.map(w=>({w,wt:1+(D.prog.get(w.id)?.mistakes|
 const opts=(w,ws,key)=>shuf([w,...shuf(ws.filter(x=>x.id!==w.id&&x[key]!==w[key])).slice(0,3)]);
 function makeQ(type,n,chId,ids,les){const base=pool(chId,ids);let ws=les?base.filter(w=>LN(w)===les):base;const dp=ws.length>=4?ws:base.length>=4?base:D.words;if(!ws.length)ws=base.length?base:D.words;
  if(type==='build'){const ls=(chId?chLines(chId):D.lines).filter(l=>!les||LN(l)===les).filter((l,i,a)=>a.findIndex(x=>x.ar===l.ar)===i&&bTok(l.ar).length>1);
-  if(ls.length){const out=[];for(const l of shuf(ls)){if(out.length>=n)break;const parts=bSplit(l),src=chLines(l.chapter_id).flatMap(x=>x.ar.trim().split(/\s+/)),vol=(D.chapters.find(c=>c.id===l.chapter_id)||{}).book||1;
-   parts.forEach((pt,pi)=>{if(out.length>=n)return;const raw=l.ar.trim().split(/\s+/).slice(pt.s,pt.e),t=raw.map(bW).filter(Boolean),seen=new Set(t);
-    const extra=shuf(src.filter(w=>{const k=bW(w);if(!k||seen.has(k))return false;seen.add(k);return true})).slice(0,1);
-    out.push({k:'build',l,t,s:pt.s,e:pt.e,ru:pt.ru,pi,np:parts.length,tiles:shuf([...raw,...extra])})})}
+  if(ls.length){/* порядок как в учебнике: со случайного места подряд, после конца текста — с начала */
+   const ord=ls.slice().sort((x,y)=>x.chapter_id-y.chapter_id||LN(x)-LN(y)||(x.sort??0)-(y.sort??0)||x.id-y.id);
+   const all=ord.flatMap(l=>{const ps=bSplit(l);return ps.map((pt,pi)=>({l,pt,pi,np:ps.length}))});
+   const st=Math.floor(Math.random()*all.length),out=[];
+   for(let k=0;k<Math.min(n,all.length);k++){const {l,pt,pi,np}=all[(st+k)%all.length];const src=chLines(l.chapter_id).flatMap(x=>x.ar.trim().split(/\s+/));
+    const raw=l.ar.trim().split(/\s+/).slice(pt.s,pt.e),t=raw.map(bW).filter(Boolean),seen=new Set(t);
+    const extra=shuf(src.filter(w=>{const k2=bW(w);if(!k2||seen.has(k2))return false;seen.add(k2);return true})).slice(0,1);
+    out.push({k:'build',l,t,s:pt.s,e:pt.e,ru:pt.ru,pi,np,tiles:shuf([...raw,...extra])})}
    return out}
   type='mix'}
  const ks=['ar2ru','ru2ar','listen'];return pickWords(ws,n).map((w,j)=>{const k=type==='mix'?ks[j%3]:type;return {k,w,o:opts(w,dp,k==='ar2ru'?'ru':'ar')}})}
